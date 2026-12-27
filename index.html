@@ -105,7 +105,7 @@
   </section>
 </main>
 
-<footer>MyKitchen v0.2.0 · 가족을 위한 오늘의 메뉴</footer>
+<footer>MyKitchen v0.2.1 · 가족을 위한 오늘의 메뉴</footer>
 
 <nav class="tabbar" role="tablist" aria-label="주요 메뉴">
   <button data-tab="today" class="active"><span class="tab-icon">🍽️</span><span>오늘 메뉴</span></button>
@@ -113,6 +113,21 @@
   <button data-tab="receipt"><span class="tab-icon">🧾</span><span>영수증</span></button>
   <button data-tab="shop"><span class="tab-icon">🛒</span><span>구매 알림</span><span id="shopBadge" class="tab-badge" hidden></span></button>
 </nav>
+
+<!-- 재고 가져오기 확인 -->
+<div id="importModal" class="modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="importTitle">
+    <h2 id="importTitle">📥 재고 가져오기</h2>
+    <p class="hint">링크에 담긴 아래 재료를 이 기기의 재고에 반영할까요?
+    같은 이름·보관 장소의 재료는 수량과 유통기한을 새 값으로 바꾸고, (예시) 재료는 지워요.</p>
+    <div id="importList" class="list"></div>
+    <div class="row import-actions">
+      <button id="importConfirm" class="btn" type="button">재고에 반영하기</button>
+      <button id="importCancel" class="btn ghost" type="button">취소</button>
+    </div>
+  </div>
+</div>
+<div id="toast" class="toast" hidden role="status"></div>
 
 <!-- 레시피 상세 -->
 <div id="recipeModal" class="modal" hidden>

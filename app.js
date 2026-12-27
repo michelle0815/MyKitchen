@@ -1,5 +1,5 @@
 "use strict";
-/* MyKitchen v0.2.0 — 냉장고 재고 기반 오늘의 메뉴 추천 (정적 웹앱, localStorage) */
+/* MyKitchen v0.2.1 — 냉장고 재고 기반 오늘의 메뉴 추천 (정적 웹앱, localStorage) */
 
 const RECIPES = [
  {id:"egg-toast",name:"달걀 토스트",meal:["breakfast"],time:10,servings:2,color:"#f7c948",icon:"🍞",
@@ -372,6 +372,64 @@ $("#copyShop").onclick = async ()=>{
   catch(e){ $("#copyMsg").textContent = text || "복사할 목록이 없어요."; }
 };
 
+/* 재고 가져오기 링크: ?import=<url-safe base64 JSON 배열> */
+function showToast(msg){
+  const t = $("#toast"); t.textContent = msg; t.hidden = false;
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(()=>{ t.hidden = true; }, 3500);
+}
+function stripImportParam(){
+  try{
+    const u = new URL(location.href);
+    u.searchParams.delete("import");
+    history.replaceState(null, "", u.pathname + (u.searchParams.toString() ? "?" + u.searchParams : "") + u.hash);
+  }catch(e){}
+}
+function decodeImport(raw){
+  let b64 = raw.replace(/-/g,"+").replace(/_/g,"/");
+  while(b64.length % 4) b64 += "=";
+  const bin = atob(b64);
+  const bytes = Uint8Array.from(bin, c=>c.charCodeAt(0));
+  const data = JSON.parse(new TextDecoder().decode(bytes));
+  if(!Array.isArray(data)) throw new Error("not array");
+  return data.map(i=>({
+    name:String(i.name||"").trim(),
+    qty:Number(i.qty)>0 ? Number(i.qty) : 1,
+    unit:String(i.unit||"개"),
+    place:["냉장","냉동","실온"].includes(i.place) ? i.place : "냉장",
+    expiry:/^\d{4}-\d{2}-\d{2}$/.test(i.expiry||"") ? i.expiry : "",
+    lowAt:Number.isFinite(Number(i.lowAt)) ? Number(i.lowAt) : 1,
+  })).filter(i=>i.name);
+}
+function handleImportLink(){
+  const raw = new URLSearchParams(location.search).get("import");
+  if(!raw) return;
+  let items;
+  try{ items = decodeImport(raw); }
+  catch(e){ stripImportParam(); showToast("가져오기 링크를 읽지 못했어요."); return; }
+  if(!items.length){ stripImportParam(); showToast("가져올 재료가 없어요."); return; }
+  $("#importList").innerHTML = items.map(i=>
+    `<div class="item"><span class="main"><b>${esc(i.name)}</b>
+     <span class="sub">${esc(i.place)}${i.expiry ? " · 유통기한 " + esc(i.expiry) : ""}</span></span>
+     <span>${i.qty}${esc(i.unit)}</span></div>`).join("");
+  const modal = $("#importModal");
+  modal.hidden = false;
+  $("#importConfirm").onclick = ()=>{
+    stock = stock.filter(i=>!i.sample);
+    for(const it of items){
+      const exist = stock.find(i=>i.name===it.name && i.place===it.place);
+      if(exist){ exist.qty = it.qty; exist.unit = it.unit; exist.expiry = it.expiry; exist.lowAt = it.lowAt; exist.sample = false; }
+      else stock.push({...it});
+    }
+    modal.hidden = true;
+    stripImportParam();
+    commit();
+    showToast(`✓ 재료 ${items.length}개를 재고에 반영했어요.`);
+  };
+  $("#importCancel").onclick = ()=>{ modal.hidden = true; stripImportParam(); };
+}
+
 commit();
+handleImportLink();
 refreshNotifyUI();
 notifyUrgent(false);
