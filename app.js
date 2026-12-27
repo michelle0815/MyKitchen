@@ -1,5 +1,5 @@
 "use strict";
-/* MyKitchen v0.3.0 — 냉장고 재고 기반 오늘의 메뉴 추천 (정적 웹앱, localStorage) */
+/* MyKitchen v0.3.1 — 냉장고 재고 기반 오늘의 메뉴 추천 (정적 웹앱, localStorage) */
 
 const RECIPES = [
  {id:"egg-toast",name:"달걀 토스트",meal:["breakfast"],time:10,servings:2,color:"#f7c948",icon:"🍞",
@@ -590,6 +590,7 @@ function stripImportParam(){
   try{
     const u = new URL(location.href);
     u.searchParams.delete("import");
+    u.searchParams.delete("seed");
     history.replaceState(null, "", u.pathname + (u.searchParams.toString() ? "?" + u.searchParams : "") + u.hash);
   }catch(e){}
 }
@@ -630,11 +631,29 @@ function decodeImport(raw){
   throw new Error("bad import");
 }
 function handleImportLink(){
-  const raw = new URLSearchParams(location.search).get("import");
+  const params = new URLSearchParams(location.search);
+  const seed = params.get("seed");
+  if(seed){
+    if(!/^[a-z0-9-]+$/i.test(seed)){ stripImportParam(); showToast("가져오기 링크를 읽지 못했어요."); return; }
+    fetch("seed-" + seed + ".json")
+      .then(r=>{ if(!r.ok) throw new Error("seed " + r.status); return r.json(); })
+      .then(data=>{
+        const payload = Array.isArray(data)
+          ? {inventory:normInventory(data), receipts:[]}
+          : {inventory:normInventory(data && data.inventory), receipts:normReceipts(data && data.receipts)};
+        showImportPayload(payload);
+      })
+      .catch(()=>{ stripImportParam(); showToast("가져오기 링크를 읽지 못했어요."); });
+    return;
+  }
+  const raw = params.get("import");
   if(!raw) return;
   let payload;
   try{ payload = decodeImport(raw); }
   catch(e){ stripImportParam(); showToast("가져오기 링크를 읽지 못했어요."); return; }
+  showImportPayload(payload);
+}
+function showImportPayload(payload){
   const items = payload.inventory, newReceipts = payload.receipts;
   if(!items.length && !newReceipts.length){ stripImportParam(); showToast("가져올 내용이 없어요."); return; }
   const receiptTotal = newReceipts.reduce((a,r)=>a+(Number(r.total)||0),0);

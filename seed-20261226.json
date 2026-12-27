@@ -1,0 +1,295 @@
+{
+  "inventory": [
+    {
+      "name": "포기김치",
+      "qty": 1,
+      "unit": "통",
+      "place": "냉장",
+      "expiry": "2027-02-21",
+      "lowAt": 0
+    },
+    {
+      "name": "돼지 목살",
+      "qty": 1,
+      "unit": "팩",
+      "place": "냉장",
+      "expiry": "2026-12-27",
+      "lowAt": 0
+    },
+    {
+      "name": "새송이버섯",
+      "qty": 1,
+      "unit": "개",
+      "place": "냉장",
+      "expiry": "2026-12-27",
+      "lowAt": 0
+    },
+    {
+      "name": "사과",
+      "qty": 1,
+      "unit": "봉지",
+      "place": "냉장",
+      "expiry": "2027-01-06",
+      "lowAt": 0
+    },
+    {
+      "name": "우유",
+      "qty": 1,
+      "unit": "병",
+      "place": "냉장",
+      "expiry": "2026-12-30",
+      "lowAt": 1
+    },
+    {
+      "name": "비프브로콜리",
+      "qty": 1,
+      "unit": "개",
+      "place": "냉동",
+      "expiry": "2027-01-23",
+      "lowAt": 0
+    },
+    {
+      "name": "단팥빵",
+      "qty": 1,
+      "unit": "개",
+      "place": "실온",
+      "expiry": "2026-12-28",
+      "lowAt": 0
+    },
+    {
+      "name": "신라면 툼바",
+      "qty": 4,
+      "unit": "봉지",
+      "place": "실온",
+      "expiry": "2027-06-23",
+      "lowAt": 1
+    },
+    {
+      "name": "말린 고구마스틱",
+      "qty": 1,
+      "unit": "개",
+      "place": "실온",
+      "expiry": "2027-03-23",
+      "lowAt": 0
+    },
+    {
+      "name": "BBQ소스",
+      "qty": 1,
+      "unit": "병",
+      "place": "실온",
+      "expiry": "2027-12-23",
+      "lowAt": 0
+    },
+    {
+      "name": "현미 한입 스낵",
+      "qty": 2,
+      "unit": "개",
+      "place": "실온",
+      "expiry": "2027-03-23",
+      "lowAt": 0
+    },
+    {
+      "name": "쌀 한입볼",
+      "qty": 1,
+      "unit": "개",
+      "place": "실온",
+      "expiry": "2027-03-23",
+      "lowAt": 0
+    },
+    {
+      "name": "과자",
+      "qty": 11,
+      "unit": "개",
+      "place": "실온",
+      "expiry": "2027-03-23",
+      "lowAt": 0
+    }
+  ],
+  "receipts": [
+    {
+      "id": "한국슈퍼2026-12-23",
+      "store": "한국슈퍼",
+      "date": "2026-12-23",
+      "total": 33.53,
+      "items": [
+        {
+          "name": "현미 한입 스낵",
+          "qty": 2,
+          "unit": "개",
+          "listPrice": 1.99,
+          "paidPrice": 0.69
+        },
+        {
+          "name": "새우깡 와사비맛",
+          "qty": 1,
+          "unit": "개",
+          "listPrice": 0.99,
+          "paidPrice": 0.09
+        },
+        {
+          "name": "쌀 한입볼",
+          "qty": 1,
+          "unit": "개",
+          "listPrice": 1.99,
+          "paidPrice": 0.69
+        },
+        {
+          "name": "구운감자",
+          "qty": 1,
+          "unit": "개",
+          "listPrice": 2.99,
+          "paidPrice": 0.59
+        },
+        {
+          "name": "단팥빵",
+          "qty": 1,
+          "unit": "개",
+          "listPrice": 3.59,
+          "paidPrice": 3.59
+        },
+        {
+          "name": "포기김치",
+          "qty": 1,
+          "unit": "통",
+          "listPrice": 19.99,
+          "paidPrice": 14.99
+        }
+      ]
+    },
+    {
+      "id": "메가마트2026-12-23",
+      "store": "메가마트",
+      "date": "2026-12-23",
+      "total": 46.38,
+      "items": [
+        {
+          "name": "말린 고구마스틱",
+          "qty": 1,
+          "unit": "개",
+          "listPrice": 9.99,
+          "paidPrice": 7.49
+        },
+        {
+          "name": "돼지 목살",
+          "qty": 1,
+          "unit": "팩",
+          "listPrice": null,
+          "paidPrice": 8.51
+        },
+        {
+          "name": "돼지 삼겹살",
+          "qty": 1,
+          "unit": "팩",
+          "listPrice": null,
+          "paidPrice": 8.93
+        },
+        {
+          "name": "허니버터칩",
+          "qty": 1,
+          "unit": "개",
+          "listPrice": 3.99,
+          "paidPrice": 2.99
+        },
+        {
+          "name": "새우칩",
+          "qty": 2,
+          "unit": "개",
+          "listPrice": 1.49,
+          "paidPrice": 0.99
+        },
+        {
+          "name": "매운 새우깡",
+          "qty": 2,
+          "unit": "개",
+          "listPrice": 1.99,
+          "paidPrice": 0.99
+        },
+        {
+          "name": "오징어집",
+          "qty": 4,
+          "unit": "개",
+          "listPrice": 1.99,
+          "paidPrice": 0.99
+        },
+        {
+          "name": "고구마깡",
+          "qty": 1,
+          "unit": "개",
+          "listPrice": 1.49,
+          "paidPrice": 0.99
+        },
+        {
+          "name": "사과",
+          "qty": 1,
+          "unit": "봉지",
+          "listPrice": null,
+          "paidPrice": 2.57
+        },
+        {
+          "name": "신라면 툼바",
+          "qty": 1,
+          "unit": "멀티",
+          "listPrice": 7.99,
+          "paidPrice": 4.99
+        },
+        {
+          "name": "새송이버섯",
+          "qty": 1,
+          "unit": "팩",
+          "listPrice": null,
+          "paidPrice": 1.99
+        }
+      ]
+    },
+    {
+      "id": "Trader Joe's2026-12-23",
+      "store": "Trader Joe's",
+      "date": "2026-12-23",
+      "total": 38.82,
+      "items": [
+        {
+          "name": "허니크리스프 음료",
+          "qty": 1,
+          "unit": "병",
+          "listPrice": null,
+          "paidPrice": 1.69
+        },
+        {
+          "name": "우유",
+          "qty": 1,
+          "unit": "병",
+          "listPrice": null,
+          "paidPrice": 4.49
+        },
+        {
+          "name": "오이",
+          "qty": 1,
+          "unit": "봉지",
+          "listPrice": null,
+          "paidPrice": 2.99
+        },
+        {
+          "name": "BBQ소스",
+          "qty": 1,
+          "unit": "병",
+          "listPrice": null,
+          "paidPrice": 2.99
+        },
+        {
+          "name": "비프브로콜리",
+          "qty": 1,
+          "unit": "개",
+          "listPrice": null,
+          "paidPrice": 7.99
+        },
+        {
+          "name": "소불고기",
+          "qty": 1,
+          "unit": "팩",
+          "listPrice": null,
+          "paidPrice": 18.45
+        }
+      ]
+    }
+  ]
+}
