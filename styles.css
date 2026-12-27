@@ -158,3 +158,35 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:18px 16px 8px
 .receipt-card summary{display:flex;justify-content:space-between;gap:10px;cursor:pointer;align-items:center}
 .spark{vertical-align:middle;margin-left:6px}
 #compareResult .note{margin-top:4px}
+
+/* v0.4.0 줄바꿈 방지 · compact 메뉴 카드 */
+body{word-break:keep-all;overflow-wrap:break-word}
+.btn,.chip-btn,.tag,.dday,.badge,.tabbar button span{white-space:nowrap}
+.nowrap{white-space:nowrap}
+.nowrap-line{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .art{height:92px}
+.card .art svg{width:76px;height:76px}
+.card .body{padding:10px 14px 12px}
+.card h3{font-size:18px}
+.card .match{flex-wrap:nowrap;overflow:hidden}
+.tag.ok-tag{background:var(--fresh-bg);color:var(--fresh-ink)}
+.item .main{flex:1 1 auto;min-width:0}
+.recipe-row{padding:10px 12px;gap:10px}
+.row-title{display:flex;align-items:center;gap:6px;min-width:0}
+.row-title .ricon{flex:0 0 auto}
+.row-title .rtitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px}
+.row-title .tag{flex:0 0 auto}
+.recipe-row .sub{margin-top:2px}
+.recipe-btn{flex:0 0 auto;width:78px;min-height:44px;padding:10px 0;text-align:center}
+.missing-actions .btn{white-space:nowrap}
+.notify-card .btn{white-space:nowrap}
+.receipt-card summary>span{min-width:0}
+@media (max-width:430px){
+  .cards{grid-template-columns:1fr}
+  .card .art{height:76px}
+  .notify-card{flex-direction:column}
+  .notify-card .btn{align-self:flex-start}
+  .item.missing{flex-direction:column;align-items:stretch}
+  .missing-actions{flex-direction:row}
+  .missing-actions .btn{flex:1}
+}

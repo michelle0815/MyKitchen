@@ -1,53 +1,110 @@
 "use strict";
-/* MyKitchen v0.3.1 — 냉장고 재고 기반 오늘의 메뉴 추천 (정적 웹앱, localStorage) */
+/* MyKitchen v0.4.0 — 냉장고 재고 기반 오늘의 메뉴 추천 (정적 웹앱, localStorage) */
 
 const RECIPES = [
  {id:"egg-toast",name:"달걀 토스트",meal:["breakfast"],time:10,servings:2,color:"#f7c948",icon:"🍞",
-  ingredients:[["식빵","2장"],["달걀","2개"],["버터","조금"],["우유","조금"]],
-  steps:["식빵을 노릇하게 굽는다.","달걀에 우유 조금을 넣고 풀어 스크램블을 만든다.","버터를 바른 토스트 위에 달걀을 올린다.","소금·후추로 간하고 따뜻할 때 먹는다."]},
+  ingredients:[["식빵","2장",2,"장"],["달걀","2개",2,"개"],["우유","2큰술"]],
+  seasoning:[["버터","1큰술"],["소금","1/4작은술"],["후춧가루","약간"]],
+  steps:["달걀 2개에 우유 2큰술과 소금 1/4작은술을 넣고 푼다.","팬에 버터 절반을 녹이고 약불에서 달걀물을 저어 부드러운 스크램블을 만든다.","식빵을 노릇하게 굽고 남은 버터를 바른다.","토스트 위에 스크램블을 올리고 후춧가루를 뿌린다."]},
  {id:"oatmeal",name:"바나나 오트밀",meal:["breakfast"],time:8,servings:1,color:"#e8b04b",icon:"🥣",
-  ingredients:[["오트밀","40g"],["우유","200ml"],["바나나","1개"],["꿀","1작은술"]],
-  steps:["냄비에 오트밀과 우유를 넣고 중불에서 3분 끓인다.","바나나 절반은 으깨 넣고, 절반은 썰어 올린다.","꿀을 뿌려 마무리한다."]},
- {id:"miso-soup",name:"된장국과 밥",meal:["breakfast","lunch"],time:20,servings:3,color:"#a9714b",icon:"🍲",
-  ingredients:[["된장","2큰술"],["두부","1/2모"],["양파","1/2개"],["애호박","1/3개"],["밥","3공기"]],
-  steps:["물 4컵을 끓이고 된장을 푼다.","양파와 애호박을 넣고 5분 끓인다.","두부를 넣고 3분 더 끓인다.","밥과 함께 낸다."]},
+  ingredients:[["오트밀","40g"],["우유","200ml"],["바나나","1개",1,"개"]],
+  seasoning:[["꿀","1작은술"],["소금","한 꼬집"]],
+  steps:["냄비에 오트밀 40g, 우유 200ml, 소금 한 꼬집을 넣는다.","중불에서 저으며 3분 끓여 걸쭉하게 만든다.","바나나 절반은 으깨 넣고 절반은 썰어 올린다.","꿀 1작은술을 뿌린다."]},
+ {id:"doenjang",name:"된장찌개와 밥",meal:["breakfast","lunch","dinner"],time:25,servings:3,color:"#a9714b",icon:"🍲",
+  ingredients:[["두부","1/2모",0.5,"모"],["양파","1/2개"],["애호박","1/2개"]],
+  optional:[["버섯","1컵"],["청양고추","1개"]],
+  seasoning:[["된장","3큰술(60g)"],["다진 마늘","1/2큰술"],["대파","1/2대"],["육수용 멸치","10마리(없으면 생략)"],["물","4컵(750ml)"],["고춧가루","1작은술(선택)"]],
+  source:{name:"백종원 PAIK JONG WON 유튜브 · 된장찌개",url:"https://www.youtube.com/watch?v=ffuakdFmuh4"},
+  steps:["양파·애호박·두부를 한입 크기로 썬다. 두부는 마지막에 넣으니 따로 둔다.","냄비에 물 4컵, 손질한 멸치, 양파를 넣고 끓인다.","끓으면 애호박, 버섯, 다진 마늘 1/2큰술, 된장 3큰술을 풀어 넣는다.","다시 끓으면 대파와 청양고추를 넣고 3분 끓인다.","두부를 넣고 1분만 더 끓여 밥과 함께 낸다. 된장 염도가 다르니 맛을 보고 조절한다."]},
  {id:"yogurt",name:"요거트 과일볼",meal:["breakfast"],time:5,servings:1,color:"#f2a7bb",icon:"🍓",
-  ingredients:[["요거트","1컵"],["바나나","1개"],["견과류","한 줌"],["꿀","조금"]],
-  steps:["그릇에 요거트를 담는다.","바나나를 썰어 올린다.","견과류와 꿀을 뿌린다."]},
+  ingredients:[["요거트","1컵"],["바나나","1개",1,"개"],["견과류","한 줌"]],
+  seasoning:[["꿀","1작은술"]],
+  steps:["그릇에 요거트 1컵을 담는다.","바나나를 썰어 올린다.","견과류 한 줌과 꿀 1작은술을 뿌린다."]},
  {id:"kimchi-fried-rice",name:"김치볶음밥",meal:["lunch","dinner"],time:15,servings:2,color:"#d64533",icon:"🍚",
-  ingredients:[["김치","1컵"],["밥","2공기"],["달걀","2개"],["대파","1대"],["참기름","1큰술"]],
-  steps:["김치를 잘게 썰어 기름에 볶는다.","밥을 넣고 김치 국물 조금과 함께 볶는다.","참기름을 두르고 달걀프라이를 올린다.","대파를 뿌려 낸다."]},
- {id:"tuna-mayo",name:"참치마요 덮밥",meal:["lunch"],time:10,servings:2,color:"#e88ca0",icon:"🐟",
-  ingredients:[["참치캔","1개"],["밥","2공기"],["마요네즈","2큰술"],["김","조금"],["달걀","2개"]],
-  steps:["참치 기름을 빼고 마요네즈와 섞는다.","밥 위에 참치를 올린다.","스크램블 달걀과 김가루를 올린다."]},
+  ingredients:[["김치","1컵(약 200g)"],["달걀","2개",2,"개"]],
+  optional:[["햄","80g"],["김가루","적당량"]],
+  seasoning:[["밥","2공기"],["식용유","1.5큰술"],["진간장","1큰술"],["설탕","1/2작은술"],["고춧가루","1작은술"],["참기름","1작은술"],["대파","1/2대"],["통깨","약간"]],
+  source:{name:"만개의레시피 · 김치볶음밥 황금레시피",url:"https://m.10000recipe.com/recipe/6891183"},
+  steps:["김치를 잘게 썰고 대파는 송송 썬다. 햄이 있으면 작게 썬다.","팬에 식용유 1.5큰술을 두르고 대파와 햄을 먼저 볶아 향을 낸다.","김치를 넣고 중불에서 3~4분 충분히 볶는다. 신맛이 강하면 설탕 1/2작은술을 넣는다.","팬 한쪽에 진간장 1큰술을 부어 살짝 눌린 뒤 섞고, 고춧가루 1작은술을 넣는다.","불을 끄고 밥 2공기를 넣어 고루 섞은 뒤 약불에서 볶아 마무리한다.","참기름 1작은술을 두르고 달걀프라이와 김가루, 통깨를 올린다."]},
+ {id:"tuna-mayo",name:"참치마요 덮밥",meal:["lunch"],time:10,servings:1,color:"#e88ca0",icon:"🐟",
+  ingredients:[["참치캔","1개",1,"개"],["달걀","1개",1,"개"]],
+  optional:[["양파","1/4개"],["김가루","적당량"]],
+  seasoning:[["밥","1공기"],["마요네즈","2큰술"],["설탕","1/2큰술"],["식초","1/2큰술"],["진간장","1큰술"],["통깨","약간"]],
+  source:{name:"만개의레시피 · 백종원 참치마요덮밥",url:"https://www.10000recipe.com/recipe/6840870?srsltid=AfmBOookjDoqi4luGWg-zfC3XvaZeetUDMKAz6VDqUcr-TZWE63HVDPS"},
+  steps:["참치 기름을 빼고 볼에 담는다.","잘게 다진 양파, 마요네즈 2큰술, 설탕 1/2큰술, 식초 1/2큰술을 넣고 섞는다.","달걀은 스크램블로 부드럽게 익힌다.","밥 위에 참치마요와 달걀을 올리고 진간장 1큰술을 살짝 두른 뒤 김가루와 통깨를 뿌린다."]},
  {id:"bibim-noodle",name:"비빔국수",meal:["lunch"],time:15,servings:2,color:"#c0392b",icon:"🍜",
-  ingredients:[["소면","2인분"],["김치","1/2컵"],["오이","1/2개"],["달걀","1개"],["고추장","2큰술"]],
-  steps:["소면을 삶아 찬물에 헹군다.","고추장·설탕·식초로 양념을 만든다.","면과 양념, 김치를 비빈다.","오이와 삶은 달걀을 올린다."]},
+  ingredients:[["소면","200g"],["오이","1/2개"],["달걀","1개",1,"개"]],
+  optional:[["김치","1/2컵"]],
+  seasoning:[["고추장","2큰술"],["고춧가루","1큰술"],["설탕","1큰술"],["올리고당","1큰술"],["진간장","1큰술"],["식초","1큰술"],["매실액","1큰술(없으면 설탕 1/2큰술 추가)"],["맛술","1큰술"],["다진 마늘","1/2큰술"],["참기름","1큰술"],["통깨","1큰술"]],
+  source:{name:"만개의레시피 유튜브 · 황금양념장 비빔국수 (레시피오 정리)",url:"https://www.recipio.kr/recipes/KBpoqOwN"},
+  steps:["양념 재료를 모두 섞어 양념장을 만든다.","소면 200g을 삶다가 끓어오르면 찬물 1/2컵을 붓고, 다시 끓으면 건져 찬물에 헹궈 물기를 뺀다.","면에 양념장을 넣고 골고루 비빈다. 김치가 있으면 잘게 썰어 함께 비빈다.","채 썬 오이와 삶은 달걀을 올려 낸다."]},
  {id:"sandwich",name:"햄치즈 샌드위치",meal:["breakfast","lunch"],time:10,servings:2,color:"#f0d48a",icon:"🥪",
-  ingredients:[["식빵","4장"],["햄","2장"],["치즈","2장"],["상추","2장"],["마요네즈","조금"]],
-  steps:["식빵에 마요네즈를 바른다.","상추·햄·치즈 순으로 올린다.","반으로 잘라 낸다."]},
+  ingredients:[["식빵","4장",4,"장"],["햄","2장",2,"장"],["치즈","2장",2,"장"]],
+  optional:[["상추","2장"],["달걀","1개"]],
+  seasoning:[["마요네즈","2큰술"],["버터","1큰술"],["설탕","1작은술(선택)"]],
+  steps:["식빵 한쪽 면에 마요네즈를 얇게 바른다.","상추·햄·치즈 순으로 올리고 다른 식빵으로 덮는다.","팬에 버터를 녹여 약불에서 앞뒤로 노릇하게 굽거나, 그대로 반으로 잘라 낸다."]},
  {id:"bulgogi",name:"소고기 불고기",meal:["dinner"],time:35,servings:4,color:"#8e4a2f",icon:"🥩",
-  ingredients:[["소고기","500g"],["양파","1개"],["당근","1/2개"],["대파","1대"],["간장","5큰술"],["설탕","2큰술"]],
-  steps:["간장·설탕·다진 마늘로 양념을 만든다.","소고기를 양념에 15분 재운다.","양파·당근과 함께 센 불에 볶는다.","대파를 넣고 한 번 더 볶아 낸다."]},
- {id:"kimchi-jjigae",name:"김치찌개",meal:["dinner"],time:30,servings:4,color:"#b03a2e",icon:"🥘",
-  ingredients:[["김치","2컵"],["돼지고기","300g"],["두부","1모"],["양파","1개"],["대파","1대"]],
-  steps:["돼지고기와 김치를 냄비에 볶는다.","물 3컵과 김치 국물을 넣고 15분 끓인다.","양파와 두부를 넣고 5분 더 끓인다.","대파를 올려 낸다."]},
+  ingredients:[["소고기","500g"],["양파","1/2개"]],
+  optional:[["표고버섯","2개"],["당근","1/2개"],["홍고추","1개"]],
+  seasoning:[["황설탕","2.5큰술(30g)"],["물엿","1큰술(12g)"],["다진 마늘","1큰술(20g)"],["진간장","5큰술(50g)"],["참기름","3큰술(21g)"],["대파","1대"],["후춧가루","약간"],["통깨","약간"]],
+  source:{name:"백종원 PAIK JONG WON 유튜브 · 소불고기",url:"https://www.youtube.com/watch?v=nVzwOOJLt24"},
+  steps:["소고기를 한입 크기로 썰어 황설탕 2.5큰술, 물엿 1큰술, 다진 마늘 1큰술을 넣고 10~20분 재운다. 설탕을 먼저 넣어야 단맛이 배인다.","양파와 표고버섯은 얇게 썰고 대파는 어슷 썬다.","재운 고기에 진간장 5큰술을 넣고 부서지지 않게 섞은 뒤 채소, 후춧가루, 참기름 3큰술을 넣는다.","달군 팬에 센 불로 올려 집게로 풀어 가며 볶는다.","고기가 익으면 통깨를 뿌려 낸다."]},
+ {id:"kimchi-jjigae",name:"김치찌개",meal:["dinner","lunch"],time:40,servings:3,color:"#b03a2e",icon:"🥘",
+  ingredients:[["김치","3컵(390g)"],["돼지고기","목살 130g~300g"]],
+  optional:[["두부","1/2모"],["청양고추","1개"]],
+  seasoning:[["물","3컵(540ml)"],["새우젓","1큰술(없으면 액젓 1큰술)"],["국간장","1큰술"],["굵은 고춧가루","1큰술"],["고운 고춧가루","1/2큰술"],["다진 마늘","1큰술"],["대파","2/3대"]],
+  source:{name:"백종원 PAIK JONG WON 유튜브 · 김치찌개",url:"https://www.youtube.com/watch?v=DnQ09ZZCjCs"},
+  steps:["돼지고기를 한입 크기로 썰어 냄비에 넣고 물 3컵과 새우젓 1큰술을 넣어 끓인다.","끓어오르면 중약불로 줄여 최소 10분, 가능하면 20~30분 푹 끓여 고기를 부드럽게 한다.","김치 3컵, 국간장 1큰술, 굵은 고춧가루 1큰술, 고운 고춧가루 1/2큰술, 다진 마늘 1큰술을 넣는다.","중약불에서 10~15분 끓여 김치를 부드럽게 한다.","두부와 대파, 청양고추를 넣고 3분 더 끓여 낸다."]},
  {id:"japchae",name:"잡채",meal:["dinner"],time:40,servings:4,color:"#7d9b4e",icon:"🍝",
-  ingredients:[["당면","200g"],["소고기","200g"],["시금치","1단"],["당근","1개"],["양파","1개"],["간장","4큰술"]],
-  steps:["당면을 삶아 간장·참기름에 버무린다.","소고기와 채소를 각각 볶는다.","모두 섞고 간을 맞춘다.","깨를 뿌려 낸다."]},
+  ingredients:[["당면","250g"],["돼지고기","110g"],["시금치","150g"],["양파","1개"],["당근","1/2개"]],
+  optional:[["목이버섯","불린 것 1/2컵"]],
+  seasoning:[["진간장","4큰술"],["황설탕","2큰술"],["참기름","4큰술"],["다진 마늘","1/2큰술"],["식용유","4큰술"],["꽃소금","1/3큰술"],["대파","1/2대"],["통깨","1/2큰술"],["후춧가루","약간"]],
+  source:{name:"백종원 잡채 (셰프클립 정리)",url:"https://www.chefclip.kr/recipe/rrNfCVRFsvs"},
+  steps:["당면 250g을 찬물에 30분 불린다. 양파·당근은 채 썰고 대파는 어슷 썬다.","팬에 식용유를 두르고 돼지고기를 볶은 뒤, 양파·당근·목이버섯·대파를 각각 따로 볶는다.","시금치는 끓는 소금물에 살짝 데쳐 물기를 짠다.","불린 당면을 삶아 찬물에 헹구고 물기를 뺀 뒤 먹기 좋게 자른다.","당면에 볶은 재료, 시금치, 다진 마늘 1/2큰술을 넣고 섞는다.","진간장 4큰술, 황설탕 2큰술, 꽃소금 1/3큰술로 간하고 참기름 4큰술, 후춧가루, 통깨 1/2큰술로 마무리한다."]},
  {id:"salmon",name:"연어구이와 채소",meal:["dinner"],time:25,servings:3,color:"#f08a5d",icon:"🐠",
-  ingredients:[["연어","3조각"],["브로콜리","1개"],["레몬","1/2개"],["버터","조금"],["밥","3공기"]],
-  steps:["연어에 소금·후추를 뿌린다.","팬에 버터를 녹여 연어를 앞뒤로 굽는다.","브로콜리를 데친다.","레몬즙을 뿌려 밥과 함께 낸다."]},
- {id:"curry",name:"카레라이스",meal:["lunch","dinner"],time:30,servings:4,color:"#d9a441",icon:"🍛",
-  ingredients:[["카레가루","1봉지"],["감자","2개"],["당근","1개"],["양파","1개"],["돼지고기","200g"],["밥","4공기"]],
-  steps:["채소와 고기를 한입 크기로 썰어 볶는다.","물 3컵을 넣고 감자가 익을 때까지 끓인다.","카레가루를 풀고 걸쭉해질 때까지 저어 끓인다.","밥 위에 부어 낸다."]},
+  ingredients:[["연어","3조각"],["브로콜리","1개"]],
+  optional:[["레몬","1/2개"]],
+  seasoning:[["버터","1큰술"],["소금","1/2작은술"],["후춧가루","약간"],["다진 마늘","1작은술"]],
+  steps:["연어에 소금 1/2작은술과 후춧가루를 뿌려 10분 둔다.","팬에 버터 1큰술을 녹이고 연어를 껍질 쪽부터 중불에서 4분, 뒤집어 2분 굽는다.","브로콜리는 소금물에 2분 데친다.","레몬즙을 뿌려 밥과 함께 낸다."]},
+ {id:"curry",name:"우유 카레라이스",meal:["lunch","dinner"],time:30,servings:3,color:"#d9a441",icon:"🍛",
+  ingredients:[["카레가루","10큰술"],["우유","3컵(720ml)"],["양파","1/2개"],["감자","1/2개"],["당근","1/4개"],["돼지고기","간 것 1/2컵"]],
+  seasoning:[["밥","3공기"],["식용유","5큰술"],["굵은 고춧가루","1/3큰술(선택)"],["대파","조금"]],
+  source:{name:"만개의레시피 · 백종원 우유카레",url:"https://m.10000recipe.com/recipe/7005012"},
+  steps:["양파·감자·당근을 0.5cm 정도로 잘게 썬다. 우유로 끓이라 재료가 작아야 한다.","팬에 식용유 5큰술을 두르고 양파를 갈색이 될 때까지 천천히 볶는다.","간 돼지고기를 넣고 풀어 가며 노릇하게 볶는다.","감자와 당근을 넣고 충분히 익을 때까지 볶는다.","우유 3컵을 붓고 저으며 끓이다가, 가장자리가 끓으면 카레가루 10큰술을 조금씩 넣고 3~5분 저어 걸쭉하게 만든다.","밥 위에 부고 대파를 뿌린다."]},
  {id:"pasta",name:"토마토 파스타",meal:["lunch","dinner"],time:20,servings:3,color:"#c94f3d",icon:"🍝",
-  ingredients:[["파스타면","300g"],["토마토소스","1병"],["마늘","3쪽"],["양파","1/2개"],["치즈","조금"]],
-  steps:["면을 소금물에 삶는다.","마늘과 양파를 볶고 토마토소스를 넣는다.","면을 소스에 버무린다.","치즈를 뿌려 낸다."]},
- {id:"gyeran-jjim",name:"달걀찜과 반찬 저녁",meal:["dinner"],time:15,servings:3,color:"#f2c14e",icon:"🍮",
-  ingredients:[["달걀","4개"],["대파","1/2대"],["밥","3공기"],["김치","조금"]],
-  steps:["달걀에 물 1컵과 소금을 넣어 푼다.","약불에서 저으며 익히다가 뚜껑을 덮어 3분 뜸 들인다.","대파를 올리고 밥·김치와 함께 낸다."]},
+  ingredients:[["파스타면","300g"],["토마토소스","1병"],["양파","1/2개"]],
+  optional:[["치즈","조금"],["베이컨","2줄"]],
+  seasoning:[["마늘","3쪽"],["식용유","2큰술"],["소금","면 삶는 물에 1큰술"],["후춧가루","약간"]],
+  steps:["면을 소금물에 포장 시간보다 1분 덜 삶고 면수 1컵을 남긴다.","팬에 식용유 2큰술을 두르고 편 썬 마늘과 양파를 볶는다.","토마토소스를 넣고 끓인 뒤 면과 면수 조금을 넣어 버무린다.","치즈와 후춧가루를 뿌려 낸다."]},
+ {id:"gyeran-jjim",name:"달걀찜과 반찬 저녁",meal:["dinner"],time:15,servings:2,color:"#f2c14e",icon:"🍮",
+  ingredients:[["달걀","6개",6,"개"]],
+  optional:[["김치","조금"]],
+  seasoning:[["새우젓","1큰술(없으면 소금 1/2작은술)"],["설탕","1작은술"],["물","1/3컵(60ml)"],["참기름","1큰술"],["통깨","1작은술"],["대파","40g"]],
+  source:{name:"백종원 PAIK JONG WON 유튜브 · 뚝배기 계란찜",url:"https://www.youtube.com/watch?v=_H64Kz7Mgz4"},
+  steps:["대파는 송송 썰고 새우젓 1큰술은 잘게 다진다.","볼에 달걀 6개, 새우젓, 설탕 1작은술, 물 1/3컵을 넣고 섞는다.","뚝배기에 달걀물을 붓고 중약불에서 바닥을 긁듯이 저으며 익힌다.","달걀이 몽글하게 익으면 대파를 올리고 뚜껑을 덮어 약불에서 2~3분 뜸 들인다.","참기름 1큰술과 통깨 1작은술을 뿌려 밥·김치와 함께 낸다."]},
+ {id:"pork-neck",name:"돼지 목살 구이와 구운 김치",meal:["dinner"],time:25,servings:3,color:"#a85b3a",icon:"🥓",
+  ingredients:[["돼지 목살","1팩"]],
+  optional:[["새송이버섯","1개"],["김치","1컵"]],
+  seasoning:[["소금","1/2작은술"],["후춧가루","약간"],["식용유","1작은술"],["마늘","4쪽"],["쌈장","2큰술(있으면)"]],
+  source:{name:"맛수령 약불 목살구이 (유튜브 레시피 정리 글)",url:"https://recicook.com/pork-neck-recipes/"},
+  steps:["목살은 키친타월로 물기를 닦고 소금 1/2작은술과 후춧가루를 뿌린다.","팬에 식용유 1작은술을 두르고 목살을 올려 약불에서 천천히 익힌다. 목살은 지방과 살코기가 섞여 있어 천천히 익혀야 부드럽다.","기름이 나오기 시작하면 중불로 올려 겉면을 노릇하게 굽는다. 속까지 완전히 익힌다.","같은 팬에 김치와 새송이버섯, 마늘을 구워 곁들인다.","먹기 좋게 잘라 쌈장과 함께 낸다."]},
+ {id:"beef-broccoli",name:"소고기 브로콜리 볶음",meal:["dinner","lunch"],time:25,servings:2,color:"#4e7d4a",icon:"🥦",
+  ingredients:[["소고기","250g"],["브로콜리","200g"]],
+  seasoning:[["굴소스","1.5큰술"],["진간장","1/2큰술"],["설탕","1/2큰술"],["감자 전분","1/2큰술"],["물","4큰술"],["마늘","2쪽"],["식용유","1큰술"],["참기름","3/4작은술"],["후춧가루","약간"]],
+  source:{name:"이지레시피 · 소고기 브로콜리 볶음",url:"https://easy-recipe.app/recipe/beef-broccoli"},
+  steps:["소고기를 한입 크기로 썰어 진간장 조금, 후춧가루, 전분을 묻혀 10분 재운다.","브로콜리는 송이를 나눠 끓는 물에 1분 데치고 물기를 뺀다.","굴소스 1.5큰술, 진간장 1/2큰술, 설탕 1/2큰술, 전분 1/2큰술, 물 4큰술을 섞어 소스를 만든다.","팬에 식용유 1큰술을 두르고 마늘을 볶다가 센 불에서 고기를 2분 볶는다.","브로콜리와 소스를 넣고 윤기가 날 때까지 1분 볶은 뒤 참기름을 두른다."]},
+ {id:"beef-broccoli-rice",name:"비프&브로콜리 덮밥",meal:["lunch","dinner"],time:10,servings:2,color:"#5d8a5a",icon:"🍱",
+  ingredients:[["비프브로콜리","1개",1,"개"]],
+  optional:[["달걀","1개"]],
+  seasoning:[["밥","2공기"],["참기름","1작은술"],["통깨","약간"]],
+  steps:["팬을 중불로 달구고 비프브로콜리를 넣어 5~7분, 속까지 뜨거워질 때까지 데운다. 포장 안내가 있으면 그 시간을 따른다.","밥 위에 올리고 참기름 1작은술과 통깨를 뿌린다.","달걀프라이를 올리면 더 든든하다."]},
+ {id:"shin-toomba",name:"신라면 툼바",meal:["lunch","dinner"],time:10,servings:1,color:"#c0392b",icon:"🍜",
+  ingredients:[["신라면 툼바","1봉지",1,"봉지"]],
+  optional:[["달걀","1개"],["우유","100ml"]],
+  seasoning:[["물","포장 안내대로"]],
+  steps:["포장 안내대로 면을 삶고 물을 조금 남긴다.","스프와 소스를 넣고 약불에서 비벼 걸쭉하게 만든다.","우유 100ml를 넣으면 더 부드럽고, 달걀프라이를 올리면 좋다."]},
 ];
+
 
 function dateOffset(days){
   const d=new Date(); d.setDate(d.getDate()+days);
@@ -125,17 +182,47 @@ function suggestExpiryDays(name, place){
   if(place==="냉동" && days<30) days = 30;
   return days;
 }
-function findStock(name){
-  return stock.find(i => i.qty>0 && (i.name.includes(name) || name.includes(i.name)));
-}
-function score(recipe){
-  let have=0, urgent=0;
-  for(const [name] of recipe.ingredients){
-    const s = findStock(name);
-    if(s){ have++; const d=daysLeft(s.expiry); if(d!==null && d<=3) urgent++; }
+/* 재료 별칭: 레시피 재료 이름 → 재고에서 찾을 이름들 */
+const ALIASES = {
+  "돼지고기":["돼지 목살","돼지 삼겹살","돼지고기"],
+  "소고기":["소고기","소불고기"],
+  "김치":["김치"],
+  "달걀":["달걀","계란"],
+  "버섯":["버섯","새송이버섯","표고버섯","느타리버섯"],
+  "참치캔":["참치캔","참치"],
+};
+const EXACT_MATCH = new Set(["브로콜리"]); /* 비프브로콜리(완제품)와 구분 */
+function findStockFor(name){
+  const names = ALIASES[name] || [name];
+  for(const n of names){
+    const s = stock.find(i => i.qty>0 && (EXACT_MATCH.has(name)
+      ? i.name===n
+      : (i.name.includes(n) || n.includes(i.name))));
+    if(s) return s;
   }
-  return {have, total:recipe.ingredients.length, urgent,
-          value: have/recipe.ingredients.length + urgent*0.25};
+  return null;
+}
+function unitNorm(u){ return String(u||"").replace(/분$/,""); }
+function ingredientStatus([name,qty,need,needUnit]){
+  const s = findStockFor(name);
+  if(!s) return {name,qty,status:"missing"};
+  if(need!=null && needUnit && unitNorm(s.unit)===unitNorm(needUnit) && s.qty < need)
+    return {name,qty,status:"insufficient",stock:s,need,needUnit};
+  return {name,qty,status:"have",stock:s};
+}
+function analyze(recipe){
+  const parts = recipe.ingredients.map(ingredientStatus);
+  const missing = parts.filter(p=>p.status!=="have");
+  const urgent = parts.filter(p=>p.status==="have" &&
+    daysLeft(p.stock.expiry)!==null && daysLeft(p.stock.expiry)<=3).length;
+  return {parts, missing, urgent,
+          have: parts.length-missing.length, total: parts.length,
+          makeable: missing.length===0, oneAway: missing.length===1};
+}
+function score(recipe){ /* 하위 호환용 요약 */
+  const a = analyze(recipe);
+  return {have:a.have, total:a.total, urgent:a.urgent,
+          value:(a.total?a.have/a.total:0) + a.urgent*0.25};
 }
 function art(recipe, h){
   return `<div class="${h?'hero':'art'}" style="background:linear-gradient(135deg,${recipe.color},${recipe.color}99)">
@@ -147,52 +234,116 @@ function art(recipe, h){
 }
 const MEALS = [["breakfast","🌅 아침 (간단히)"],["lunch","☀️ 점심 (간단히)"],["dinner","🌙 저녁 (가족과 함께)"]];
 
-function pick(meal){
-  const pool = RECIPES.filter(r=>r.meal.includes(meal))
-    .map(r=>({r, s:score(r)}))
-    .sort((a,b)=> b.s.value-a.s.value);
-  const top = pool.slice(0, Math.min(3,pool.length));
-  return top[seed % top.length];
+function rankedFor(meal){
+  return RECIPES.filter(r=>r.meal.includes(meal))
+    .map(r=>({r, a:analyze(r)}))
+    .sort((x,y)=> (x.a.missing.length-y.a.missing.length) ||
+                  (y.a.urgent-x.a.urgent) ||
+                  (x.r.time-y.r.time));
 }
-
+function pick(meal, exclude){
+  let pool = rankedFor(meal);
+  if(exclude && exclude.size){
+    const filtered = pool.filter(x=>!exclude.has(x.r.id));
+    if(filtered.length) pool = filtered;
+  }
+  const makeable = pool.filter(x=>x.a.makeable);
+  if(makeable.length) return {...makeable[seed % makeable.length], kind:"makeable"};
+  const oneAway = pool.filter(x=>x.a.oneAway);
+  if(oneAway.length) return {...oneAway[seed % oneAway.length], kind:"oneAway"};
+  return {...pool[seed % Math.min(3,pool.length)], kind:"closest"};
+}
+function statusBadge(a){
+  if(a.makeable) return `<span class="tag ok-tag">✅ 지금 만들 수 있어요</span>`;
+  if(a.oneAway) return `<span class="tag">🛒 1개만 사면 돼요: ${esc(a.missing[0].name)}</span>`;
+  return `<span class="tag">재료 ${a.missing.length}개 부족</span>`;
+}
+function recipeRow({r,a}){
+  const miss = a.missing.length ? ` · 부족: ${a.missing.map(m=>esc(m.name)).join(", ")}` : "";
+  return `<div class="item recipe-row"><div class="main">
+    <div class="row-title"><span class="ricon">${r.icon}</span><b class="rtitle">${esc(r.name)}</b>
+    ${a.urgent?`<span class="tag">⏰ 임박 재료</span>`:""}</div>
+    <div class="sub nowrap-line">재료 ${a.have}/${a.total} 보유 · ${r.time}분${miss}</div></div>
+    <button class="btn ghost recipe-btn" data-recipe="${r.id}">레시피</button></div>`;
+}
 function renderMenu(){
-  $("#menuCards").innerHTML = MEALS.map(([meal,label])=>{
-    const {r,s} = pick(meal);
+  const usedIds = new Set();
+  const picks = MEALS.map(([meal,label])=>{
+    const p = pick(meal, usedIds); usedIds.add(p.r.id);
+    return {meal,label,...p};
+  });
+  $("#menuCards").innerHTML = picks.map(({label,r,a})=>{
     return `<button class="card" data-recipe="${r.id}">${art(r)}
-      <div class="body"><div class="meal">${label}</div><h3>${esc(r.name)}</h3>
-      <div class="meta">⏱ ${r.time}분 · ${r.servings}인분</div>
-      <div class="match"><span class="pct">재료 일치 ${Math.round(s.have/s.total*100)}%</span>
-      <span>${s.have}/${s.total} 보유</span>${s.urgent?`<span class="tag">⏰ 임박 재료 활용 ${s.urgent}개</span>`:""}</div>
-      <div class="match-bar"><i style="width:${Math.round(s.have/s.total*100)}%"></i></div>
+      <div class="body"><div class="meal">${label}</div>
+      <h3 class="nowrap-line">${esc(r.name)}</h3>
+      <div class="meta nowrap-line">⏱ ${r.time}분 · ${r.servings}인분 · 재료 ${a.have}/${a.total} 보유</div>
+      <div class="match">${statusBadge(a)}</div>
       </div></button>`;
   }).join("");
-  const chosen = new Set(MEALS.map(([m])=>pick(m).r.id));
-  $("#moreRecipes").innerHTML = RECIPES.filter(r=>!chosen.has(r.id))
-    .map(r=>({r,s:score(r)})).sort((a,b)=>b.s.value-a.s.value)
-    .map(({r,s})=>`<div class="item"><span>${r.icon} <b>${esc(r.name)}</b>
-      <span class="sub">일치 ${Math.round(s.have/s.total*100)}% · 재료 ${s.have}/${s.total} 보유 · ${r.time}분</span>
-      ${s.urgent?`<span class="tag">⏰ 임박 재료 활용</span>`:""}</span>
-      <button class="btn ghost" data-recipe="${r.id}">레시피</button></div>`).join("");
+  const anyMakeable = RECIPES.some(r=>analyze(r).makeable);
+  const note = $("#menuNote");
+  if(note) note.innerHTML = anyMakeable
+    ? "지금 재고로 만들 수 있는 메뉴를 먼저 추천해요. 기본 양념(소금·간장·설탕·식용유 등)은 집에 있다고 가정하고 재료 수에서 빼요."
+    : "지금 재고만으로 완성되는 메뉴가 없어요. 가장 가까운 메뉴와 부족한 재료를 보여 드려요. 레시피에서 장바구니에 담거나 재고 있음을 표시할 수 있어요.";
+  const chosen = new Set(picks.map(p=>p.r.id));
+  const rest = RECIPES.filter(r=>!chosen.has(r.id)).map(r=>({r,a:analyze(r)}))
+    .sort((x,y)=>(x.a.missing.length-y.a.missing.length)||(y.a.urgent-x.a.urgent)||(x.r.time-y.r.time));
+  const makeable = rest.filter(x=>x.a.makeable);
+  const oneAway = rest.filter(x=>x.a.oneAway);
+  $("#moreRecipes").innerHTML = makeable.length
+    ? makeable.map(recipeRow).join("")
+    : `<p class="hint">지금 재고로 바로 만들 수 있는 다른 메뉴는 없어요.</p>`;
+  const oneEl = $("#oneAwayRecipes");
+  if(oneEl){
+    $("#oneAwayHead").hidden = !oneAway.length;
+    oneEl.innerHTML = oneAway.map(recipeRow).join("");
+  }
+  const closeEl = $("#closestRecipes");
+  if(closeEl){
+    const showClosest = !makeable.length && !oneAway.length;
+    $("#closestHead").hidden = !showClosest;
+    closeEl.innerHTML = showClosest ? rest.slice(0,3).map(recipeRow).join("") : "";
+  }
   document.querySelectorAll("[data-recipe]").forEach(b=>b.onclick=()=>showRecipe(b.dataset.recipe));
 }
 
 function showRecipe(id){
   const r = RECIPES.find(x=>x.id===id); if(!r) return;
+  const a = analyze(r);
+  const missingRow = (name,qty,why)=>{
+    const inCart = cart.some(c=>c.name===name && !c.checked);
+    return `<div class="item missing"><span class="main"><b>${esc(name)}</b> <span class="sub">${esc(qty)}</span>
+      <div class="warn">${why}</div></span>
+      <span class="missing-actions">
+        <button class="btn small-btn" data-cart-add="${esc(name)}" ${inCart?"disabled":""}>${inCart?"🛒 담김 ✓":"🛒 장바구니 담기"}</button>
+        <button class="btn ghost small-btn" data-have="${esc(name)}">재고 있음</button>
+      </span></div>`;
+  };
   $("#recipeDetail").innerHTML = `${art(r,true)}
-    <h2>${esc(r.name)}</h2><p class="meta">⏱ ${r.time}분 · ${r.servings}인분</p>
-    <h3>재료</h3><div class="list">${r.ingredients.map(([name,qty])=>{
-      const s=findStock(name);
-      if(s) return `<div class="item"><span>${esc(name)} <span class="sub">${esc(qty)}</span></span>
-        <span class="ok">✓ 있음</span></div>`;
-      const inCart = cart.some(c=>c.name===name && !c.checked);
-      return `<div class="item missing"><span>${esc(name)} <span class="sub">${esc(qty)}</span>
-        <div class="warn">✕ 없음 — 구매 필요</div></span>
-        <span class="missing-actions">
-          <button class="btn small-btn" data-cart-add="${esc(name)}" ${inCart?"disabled":""}>${inCart?"🛒 담김 ✓":"🛒 장바구니 담기"}</button>
-          <button class="btn ghost small-btn" data-have="${esc(name)}">재고 있음</button>
-        </span></div>`;
+    <h2>${esc(r.name)}</h2>
+    <p class="meta nowrap-line">⏱ ${r.time}분 · ${r.servings}인분 · 재료 ${a.have}/${a.total} 보유</p>
+    <p>${statusBadge(a)}</p>
+    <h3>주재료</h3><div class="list">${a.parts.map(p=>{
+      if(p.status==="have") return `<div class="item"><span class="main"><b>${esc(p.name)}</b> <span class="sub">${esc(p.qty)}</span></span>
+        <span class="ok nowrap">✓ 있음</span></div>`;
+      if(p.status==="insufficient") return missingRow(p.name,p.qty,
+        `⚠ 수량 부족 — 재고 ${p.stock.qty}${esc(p.stock.unit)}, 필요 ${p.need}${esc(p.needUnit)}`);
+      return missingRow(p.name,p.qty,"✕ 없음 — 구매 필요");
     }).join("")}</div>
-    <h3>만드는 순서</h3><ol class="steps">${r.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>`;
+    ${r.optional && r.optional.length ? `<h3>있으면 좋은 재료 (없어도 돼요)</h3>
+      <div class="list">${r.optional.map(([name,qty])=>{
+        const s=findStockFor(name);
+        return `<div class="item"><span class="main"><b>${esc(name)}</b> <span class="sub">${esc(qty)}</span></span>
+          <span class="${s?"ok":"sub"} nowrap">${s?"✓ 있음":"없음 (선택)"}</span></div>`;
+      }).join("")}</div>` : ""}
+    ${r.seasoning && r.seasoning.length ? `<h3>기본 양념</h3>
+      <p class="hint">집에 있는 기본 양념으로 가정해 재료 수에서 뺐어요. 없으면 장보기 때 챙겨 주세요.</p>
+      <div class="list">${r.seasoning.map(([name,qty])=>
+        `<div class="item"><span class="main"><b>${esc(name)}</b></span><span class="nowrap">${esc(qty)}</span></div>`).join("")}</div>` : ""}
+    <h3>만드는 순서</h3><ol class="steps">${r.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
+    ${r.source ? `<p class="note">출처: ${esc(r.source.name)}<br>
+      <a href="${esc(r.source.url)}" target="_blank" rel="noopener">▶ 원본 레시피·영상 보기</a></p>`
+      : `<p class="hint">출처 없음 — 집밥 기본 레시피로 정리했어요.</p>`}`;
   $("#recipeModal").hidden = false;
   document.querySelectorAll("[data-cart-add]").forEach(b=>b.onclick=()=>{ addToCart(b.dataset.cartAdd); showRecipe(id); });
   document.querySelectorAll("[data-have]").forEach(b=>b.onclick=()=>{ markHave(b.dataset.have); showRecipe(id); });
