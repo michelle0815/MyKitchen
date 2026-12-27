@@ -1,5 +1,5 @@
 "use strict";
-/* MyKitchen v0.2.1 — 냉장고 재고 기반 오늘의 메뉴 추천 (정적 웹앱, localStorage) */
+/* MyKitchen v0.3.0 — 냉장고 재고 기반 오늘의 메뉴 추천 (정적 웹앱, localStorage) */
 
 const RECIPES = [
  {id:"egg-toast",name:"달걀 토스트",meal:["breakfast"],time:10,servings:2,color:"#f7c948",icon:"🍞",
@@ -63,8 +63,19 @@ const SAMPLE = [
 ];
 
 const KEY = "mykitchen_v1";
+const CART_KEY = "mykitchen_cart_v1";
+const RECEIPTS_KEY = "mykitchen_receipts_v1";
 let stock = load();
+let cart = loadJSON(CART_KEY, []);
+let receipts = loadJSON(RECEIPTS_KEY, []);
 let seed = Math.floor(Math.random()*1e6);
+function loadJSON(key, fallback){
+  try{ const v = JSON.parse(localStorage.getItem(key)); if(Array.isArray(v)) return v; }catch(e){}
+  return fallback;
+}
+function saveCart(){ localStorage.setItem(CART_KEY, JSON.stringify(cart)); }
+function saveReceipts(){ localStorage.setItem(RECEIPTS_KEY, JSON.stringify(receipts)); }
+const money = n => "$" + (Math.round(Number(n)*100)/100).toFixed(2);
 
 function load(){
   try{ const s = JSON.parse(localStorage.getItem(KEY));
@@ -171,11 +182,35 @@ function showRecipe(id){
     <h2>${esc(r.name)}</h2><p class="meta">⏱ ${r.time}분 · ${r.servings}인분</p>
     <h3>재료</h3><div class="list">${r.ingredients.map(([name,qty])=>{
       const s=findStock(name);
-      return `<div class="item"><span>${esc(name)} <span class="sub">${esc(qty)}</span></span>
-        <span class="${s?'ok':'warn'}">${s?'✓ 있음':'✕ 없음 — 구매 필요'}</span></div>`;
+      if(s) return `<div class="item"><span>${esc(name)} <span class="sub">${esc(qty)}</span></span>
+        <span class="ok">✓ 있음</span></div>`;
+      const inCart = cart.some(c=>c.name===name && !c.checked);
+      return `<div class="item missing"><span>${esc(name)} <span class="sub">${esc(qty)}</span>
+        <div class="warn">✕ 없음 — 구매 필요</div></span>
+        <span class="missing-actions">
+          <button class="btn small-btn" data-cart-add="${esc(name)}" ${inCart?"disabled":""}>${inCart?"🛒 담김 ✓":"🛒 장바구니 담기"}</button>
+          <button class="btn ghost small-btn" data-have="${esc(name)}">재고 있음</button>
+        </span></div>`;
     }).join("")}</div>
     <h3>만드는 순서</h3><ol class="steps">${r.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>`;
   $("#recipeModal").hidden = false;
+  document.querySelectorAll("[data-cart-add]").forEach(b=>b.onclick=()=>{ addToCart(b.dataset.cartAdd); showRecipe(id); });
+  document.querySelectorAll("[data-have]").forEach(b=>b.onclick=()=>{ markHave(b.dataset.have); showRecipe(id); });
+}
+function addToCart(name){
+  if(cart.some(c=>c.name===name && !c.checked)){ showToast(`🛒 ${name}은(는) 이미 장바구니에 있어요.`); return; }
+  cart.push({name, qty:1, unit:"개", checked:false});
+  saveCart(); renderShop();
+  showToast(`🛒 ${name}을(를) 장바구니에 담았어요.`);
+}
+function markHave(name){
+  const exist = stock.find(i=>i.name===name);
+  if(exist){ if(exist.qty<1) exist.qty=1; exist.sample=false; }
+  else stock.push({name, qty:1, unit:"개", place:"냉장",
+                   expiry:dateOffset(suggestExpiryDays(name,"냉장")), lowAt:1});
+  cart = cart.filter(c=>!(c.name===name && !c.checked));
+  saveCart(); commit();
+  showToast(`✓ ${name} 재고 있음으로 표시했어요.`);
 }
 
 function lowItems(){
@@ -235,20 +270,34 @@ function renderStock(){
 }
 function renderShop(){
   const lows = lowItems();
+  const openCart = cart.filter(c=>!c.checked);
   const badge = $("#alertBadge");
-  badge.hidden = !lows.length;
-  badge.textContent = lows.length ? `🛒 ${lows.length}` : "";
+  badge.hidden = !openCart.length;
+  badge.textContent = openCart.length ? `🛒 ${openCart.length}` : "";
   const urgCount = urgentItems().length;
   const sb = $("#stockBadge"); sb.hidden = !urgCount; sb.textContent = urgCount || "";
-  const shb = $("#shopBadge"); shb.hidden = !lows.length; shb.textContent = lows.length || "";
+  const shb = $("#shopBadge"); shb.hidden = !openCart.length; shb.textContent = openCart.length || "";
+  $("#cartList").innerHTML = cart.length ? cart.map((c,idx)=>
+    `<div class="item"><label><input type="checkbox" data-cart-check="${idx}" ${c.checked?"checked":""}>
+     <b class="${c.checked?"done":""}">${esc(c.name)}</b></label>
+     <span class="qty"><span class="num">${c.qty||1}${esc(c.unit||"개")}</span>
+     <button class="del" data-cart-del="${idx}" aria-label="${esc(c.name)} 장바구니에서 지우기">🗑</button></span></div>`
+  ).join("") : `<p class="hint">장바구니가 비어 있어요. 레시피에서 부족한 재료를 담아 보세요.</p>`;
+  document.querySelectorAll("[data-cart-check]").forEach(b=>b.onchange=()=>{
+    cart[Number(b.dataset.cartCheck)].checked = b.checked; saveCart(); renderShop(); });
+  document.querySelectorAll("[data-cart-del]").forEach(b=>b.onclick=()=>{
+    cart.splice(Number(b.dataset.cartDel),1); saveCart(); renderShop(); });
   $("#shopList").innerHTML = lows.length ? lows.map(i=>{
     const d=daysLeft(i.expiry);
     const why = d!==null && d<=3 ? `유통기한 ${d<0?"지남":d===0?"오늘까지":"D-"+d}` : `남은 수량 ${i.qty}${esc(i.unit)}`;
-    return `<label class="item"><span><input type="checkbox" class="shop-check" value="${esc(i.name)}">
-      <b>${esc(i.name)}</b></span><span class="warn">${why} — 구매하세요</span></label>`;
+    const inCart = cart.some(c=>c.name===i.name && !c.checked);
+    return `<div class="item"><span class="main"><b>${esc(i.name)}</b>
+      <div class="warn">${why} — 구매하세요</div></span>
+      <button class="btn small-btn" data-alert-cart="${esc(i.name)}" ${inCart?"disabled":""}>${inCart?"🛒 담김 ✓":"🛒 장바구니 담기"}</button></div>`;
   }).join("") : `<p class="hint">지금은 부족한 재료가 없어요. 👍</p>`;
+  document.querySelectorAll("[data-alert-cart]").forEach(b=>b.onclick=()=>addToCart(b.dataset.alertCart));
 }
-function commit(){ save(); renderExpiry(); renderMenu(); renderStock(); renderShop(); }
+function commit(){ save(); renderExpiry(); renderMenu(); renderStock(); renderShop(); renderLedger(); }
 
 /* 탭 */
 document.querySelectorAll(".tabbar button").forEach(b=>b.onclick=()=>{
@@ -339,38 +388,197 @@ $("#parseReceipt").onclick = ()=>{
   const items = [];
   for(const line of lines){
     if(/합계|총액|카드|현금|거스름|부가세|total/i.test(line)) continue;
-    const m = line.match(/^(.+?)\s*(?:x\s*)?(\d+)?\s*(?:개|봉지|팩|병|모|단|kg|g|L|ml)?\s*[\d,]*\s*원?$/i);
-    let name = (m?m[1]:line).replace(/[\d,]+\s*원?$/,"").trim();
+    const priceM = line.match(/\$\s*([\d.]+)\s*$/) || line.match(/([\d,]+)\s*원\s*$/);
+    const price = priceM ? Number(priceM[1].replace(/,/g,"")) : null;
+    const m = line.match(/^(.+?)\s*(?:x\s*)?(\d+)?\s*(?:개|봉지|팩|병|모|단|kg|g|L|ml)?\s*[\d,$.]*\s*원?$/i);
+    let name = (m?m[1]:line).replace(/[\d,$.]+\s*원?$/,"").trim();
     if(name.length<1) continue;
-    items.push({name, qty: m&&m[2]?Number(m[2]):1});
+    items.push({name, qty: m&&m[2]?Number(m[2]):1, paidPrice:price});
   }
   $("#receiptCandidates").innerHTML = items.length
     ? `<h3>재고에 넣을 품목 확인</h3><div class="list">${items.map((it,i)=>
         `<label class="item"><span><input type="checkbox" class="rc" data-i="${i}" checked>
-         <b>${esc(it.name)}</b></span><span class="sub">${it.qty}개</span></label>`).join("")}</div>
+         <b>${esc(it.name)}</b></span><span class="sub">${it.qty}개${it.paidPrice!=null?" · "+money(it.paidPrice):""}</span></label>`).join("")}</div>
        <button id="applyReceipt" class="btn">체크한 품목 재고에 반영</button>`
     : `<p class="hint">품목을 찾지 못했어요. 한 줄에 품목 하나씩 적어 주세요.</p>`;
   const btn = $("#applyReceipt");
   if(btn) btn.onclick = ()=>{
-    document.querySelectorAll(".rc:checked").forEach(c=>{
-      const it = items[Number(c.dataset.i)];
+    const chosen = [];
+    document.querySelectorAll(".rc:checked").forEach(c=>{ chosen.push(items[Number(c.dataset.i)]); });
+    for(const it of chosen){
       const exist = stock.find(i=>i.name===it.name);
       if(exist){ exist.qty += it.qty; exist.sample=false; }
       else stock.push({name:it.name, qty:it.qty, unit:"개", place:"냉장",
                        expiry:dateOffset(suggestExpiryDays(it.name,"냉장")), lowAt:1});
-    });
-    $("#receiptCandidates").innerHTML = `<p class="ok">✓ 재고에 반영했어요. “오늘 메뉴”에서 추천이 바뀌었는지 확인해 보세요.</p>`;
+    }
+    if(chosen.some(i=>i.paidPrice!=null)){
+      receipts.push({id:"r"+Date.now(), store:"영수증 붙여넣기", date:dateOffset(0),
+        total:chosen.reduce((a,i)=>a+(Number(i.paidPrice)||0)*(i.qty||1),0),
+        items:chosen.map(i=>({name:i.name,qty:i.qty,unit:"개",paidPrice:i.paidPrice}))});
+      saveReceipts();
+    }
+    $("#receiptCandidates").innerHTML = `<p class="ok">✓ 재고에 반영했어요. 가격이 있는 품목은 가계부·가격 기록에도 들어갔어요.</p>`;
     commit();
   };
 };
 
+/* 장바구니 직접 담기 / 체크 지우기 */
+$("#cartAddForm").onsubmit = e=>{
+  e.preventDefault();
+  const name = String(new FormData(e.target).get("name")||"").trim();
+  if(name) addToCart(name);
+  e.target.reset();
+};
+$("#clearChecked").onclick = ()=>{
+  cart = cart.filter(c=>!c.checked); saveCart(); renderShop();
+  showToast("체크한 항목을 지웠어요.");
+};
+
 /* 장보기 목록 복사 */
 $("#copyShop").onclick = async ()=>{
-  const names = lowItems().map(i=>i.name);
+  const names = [...new Set([...cart.filter(c=>!c.checked).map(c=>c.name),
+                               ...lowItems().map(i=>i.name)])];
   const text = names.length ? "장보기 목록\n- " + names.join("\n- ") : "";
   try{ await navigator.clipboard.writeText(text); $("#copyMsg").textContent = "복사됐어요."; }
   catch(e){ $("#copyMsg").textContent = text || "복사할 목록이 없어요."; }
 };
+
+
+/* 가계부 · 가격 기록 */
+function priceEntries(){
+  const map = new Map();
+  const sorted = receipts.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  for(const r of sorted) for(const it of (r.items||[])){
+    if(it.paidPrice==null || isNaN(Number(it.paidPrice))) continue;
+    const key = String(it.name||"").trim();
+    if(!key) continue;
+    if(!map.has(key)) map.set(key, []);
+    map.get(key).push({date:r.date, store:r.store, price:Number(it.paidPrice),
+                       listPrice:it.listPrice!=null?Number(it.listPrice):null,
+                       qty:Number(it.qty)||1, unit:it.unit||""});
+  }
+  return map;
+}
+function sparkline(entries){
+  if(entries.length<2) return "";
+  const prices = entries.map(e=>e.price);
+  const min=Math.min(...prices), max=Math.max(...prices), range=(max-min)||1;
+  const pts = prices.map((p,i)=>`${(i/(prices.length-1))*76+2},${26-((p-min)/range)*22}`).join(" ");
+  return `<svg class="spark" width="80" height="30" viewBox="0 0 80 30" aria-hidden="true">
+    <polyline points="${pts}" fill="none" stroke="var(--accent2)" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
+}
+function renderLedger(){
+  const sumEl = $("#ledgerSummary"); if(!sumEl) return;
+  const now = new Date(), ym = now.toISOString().slice(0,7);
+  const monthTotal = receipts.filter(r=>String(r.date).startsWith(ym))
+                             .reduce((a,r)=>a+(Number(r.total)||0),0);
+  const allTotal = receipts.reduce((a,r)=>a+(Number(r.total)||0),0);
+  const byStore = {};
+  for(const r of receipts) byStore[r.store] = (byStore[r.store]||0) + (Number(r.total)||0);
+  sumEl.innerHTML = receipts.length
+    ? `<div class="ledger-cards">
+       <div class="ledger-card"><div class="sub">이번 달 (${ym})</div><b>${money(monthTotal)}</b></div>
+       <div class="ledger-card"><div class="sub">전체 기록</div><b>${money(allTotal)}</b>
+         <div class="sub">영수증 ${receipts.length}장</div></div>
+       ${Object.entries(byStore).sort((a,b)=>b[1]-a[1]).map(([store,t])=>
+         `<div class="ledger-card"><div class="sub">${esc(store)}</div><b>${money(t)}</b></div>`).join("")}
+       </div>`
+    : `<p class="hint">아직 영수증 기록이 없어요. 영수증 사진을 Muse 채팅으로 보내시면 원터치 링크로 가계부에 넣어 드려요.</p>`;
+  const hist = priceEntries();
+  $("#priceNames").innerHTML = [...hist.keys()].map(n=>`<option value="${esc(n)}">`).join("");
+  $("#priceHistory").innerHTML = hist.size ? [...hist.entries()]
+    .sort((a,b)=>b[1].length-a[1].length || a[0].localeCompare(b[0],"ko"))
+    .map(([name,es])=>{
+      const prices = es.map(e=>e.price);
+      const last = es[es.length-1];
+      const avg = prices.reduce((a,b)=>a+b,0)/prices.length;
+      return `<div class="item"><span class="main"><b>${esc(name)}</b> ${sparkline(es)}
+        <div class="sub">${es.length===1
+          ? `기록 1회 · ${esc(last.date)} ${esc(last.store)} ${money(last.price)}`
+          : `${es.length}회 구매 · 최근 ${money(last.price)} (${esc(last.date)}) · 평균 ${money(avg)} · 최저 ${money(Math.min(...prices))} · 최고 ${money(Math.max(...prices))}`}</div>
+        <div class="sub">${es.map(e=>`${esc(String(e.date).slice(5))} ${money(e.price)}`).join(" → ")}</div>
+        </span><b>${money(last.price)}</b></div>`;
+    }).join("")
+    : `<p class="hint">가격 기록이 없어요. 영수증이 쌓이면 품목별 가격 추이를 보여 드려요.</p>`;
+  $("#receiptList").innerHTML = receipts.length ? receipts.slice()
+    .sort((a,b)=>String(b.date).localeCompare(String(a.date)))
+    .map(r=>`<details class="receipt-card"><summary>
+        <span><b>${esc(r.store)}</b> <span class="sub">${esc(r.date)} · 품목 ${(r.items||[]).length}개</span></span>
+        <b>${money(r.total)}</b></summary>
+      <div class="list">${(r.items||[]).map(it=>
+        `<div class="item"><span>${esc(it.name)} <span class="sub">×${it.qty||1}${esc(it.unit||"")}</span></span>
+         <span>${it.listPrice!=null && Number(it.listPrice)>Number(it.paidPrice)
+           ? `<s class="sub">${money(it.listPrice)}</s> ` : ""}<b>${money(it.paidPrice)}</b></span></div>`).join("")}
+      </div>
+      <button class="btn ghost small-btn" data-del-receipt="${esc(r.id)}">이 영수증 지우기</button>
+      </details>`).join("")
+    : `<p class="hint">기록된 영수증이 없어요.</p>`;
+  document.querySelectorAll("[data-del-receipt]").forEach(b=>b.onclick=()=>{
+    receipts = receipts.filter(r=>r.id!==b.dataset.delReceipt);
+    saveReceipts(); renderLedger(); showToast("영수증을 지웠어요.");
+  });
+}
+function comparePrice(){
+  const name = $("#compareName").value.trim();
+  const qty = Math.max(1, Number($("#compareQty").value)||1);
+  const price = Number($("#comparePrice").value);
+  const out = $("#compareResult");
+  if(!name || !(price>0)){ out.innerHTML = `<p class="hint">품목 이름과 지금 가격을 넣어 주세요.</p>`; return; }
+  const unitPrice = price/qty;
+  const hist = priceEntries();
+  let entries = hist.get(name);
+  if(!entries){
+    const key = [...hist.keys()].find(k=>k.includes(name)||name.includes(k));
+    if(key) entries = hist.get(key);
+  }
+  if(!entries || !entries.length){
+    out.innerHTML = `<p class="note">“${esc(name)}”은(는) 아직 가격 기록이 없어요. 이번에 사시면 다음부터 비교할 수 있어요.</p>`;
+    return;
+  }
+  const prices = entries.map(e=>e.price);
+  const last = entries[entries.length-1];
+  const avg = prices.reduce((a,b)=>a+b,0)/prices.length;
+  const min = Math.min(...prices);
+  const diff = unitPrice - last.price;
+  const pct = last.price ? Math.abs(diff)/last.price*100 : 0;
+  let verdict, cls;
+  if(pct < 3){ verdict = "지난번과 비슷해요"; cls = "ok"; }
+  else if(diff < 0){ verdict = `지난번보다 ${money(-diff)} 저렴해요 (${pct.toFixed(0)}%↓) 🎉`; cls = "ok"; }
+  else { verdict = `지난번보다 ${money(diff)} 비싸요 (${pct.toFixed(0)}%↑)`; cls = "warn"; }
+  out.innerHTML = `<div class="note"><b class="${cls}">${verdict}</b>
+    <div class="small">지금 개당 ${money(unitPrice)} · 지난번 ${money(last.price)}
+    (${esc(last.date)}, ${esc(last.store)}) · 평균 ${money(avg)} · 역대 최저 ${money(min)}
+    ${unitPrice<=min ? " · <b>역대 최저가예요!</b>" : ""} · 기록 ${entries.length}회</div></div>`;
+}
+$("#compareBtn").onclick = comparePrice;
+
+/* 영수증 직접 기록 */
+$("#manualReceiptForm").onsubmit = e=>{
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const items = String(f.get("items")||"").split(/\n/).map(l=>l.trim()).filter(Boolean).map(line=>{
+    const m = line.match(/^(.+?)\s+(\d+(?:\.\d+)?)\s+\$?([\d.]+)$/);
+    if(m) return {name:m[1].trim(), qty:Number(m[2])||1, unit:"개", paidPrice:Number(m[3])};
+    return {name:line, qty:1, unit:"개", paidPrice:null};
+  }).filter(i=>i.name);
+  const total = Number(f.get("total")) ||
+    items.reduce((a,i)=>a+(Number(i.paidPrice)||0)*(i.qty||1),0);
+  receipts.push({id:"r"+Date.now(), store:String(f.get("store")).trim()||"마트",
+                 date:String(f.get("date"))||dateOffset(0), total, items});
+  saveReceipts();
+  if(String(f.get("toStock"))==="yes"){
+    for(const it of items){
+      const exist = stock.find(i=>i.name===it.name);
+      if(exist){ exist.qty += it.qty; exist.sample=false; }
+      else stock.push({name:it.name, qty:it.qty, unit:it.unit||"개", place:"냉장",
+                       expiry:dateOffset(suggestExpiryDays(it.name,"냉장")), lowAt:1});
+    }
+  }
+  e.target.reset();
+  commit();
+  showToast("✓ 가계부에 기록했어요.");
+};
+(function(){ const d=document.querySelector('#manualReceiptForm [name="date"]'); if(d) d.value=dateOffset(0); })();
 
 /* 재고 가져오기 링크: ?import=<url-safe base64 JSON 배열> */
 function showToast(msg){
@@ -385,14 +593,8 @@ function stripImportParam(){
     history.replaceState(null, "", u.pathname + (u.searchParams.toString() ? "?" + u.searchParams : "") + u.hash);
   }catch(e){}
 }
-function decodeImport(raw){
-  let b64 = raw.replace(/-/g,"+").replace(/_/g,"/");
-  while(b64.length % 4) b64 += "=";
-  const bin = atob(b64);
-  const bytes = Uint8Array.from(bin, c=>c.charCodeAt(0));
-  const data = JSON.parse(new TextDecoder().decode(bytes));
-  if(!Array.isArray(data)) throw new Error("not array");
-  return data.map(i=>({
+function normInventory(arr){
+  return (Array.isArray(arr)?arr:[]).map(i=>({
     name:String(i.name||"").trim(),
     qty:Number(i.qty)>0 ? Number(i.qty) : 1,
     unit:String(i.unit||"개"),
@@ -401,30 +603,77 @@ function decodeImport(raw){
     lowAt:Number.isFinite(Number(i.lowAt)) ? Number(i.lowAt) : 1,
   })).filter(i=>i.name);
 }
+function normReceipts(arr){
+  return (Array.isArray(arr)?arr:[]).map(r=>({
+    id:String(r.id||("r"+Math.random().toString(36).slice(2))),
+    store:String(r.store||"마트"),
+    date:/^\d{4}-\d{2}-\d{2}$/.test(r.date||"") ? r.date : dateOffset(0),
+    total:Number(r.total)||0,
+    items:(Array.isArray(r.items)?r.items:[]).map(it=>({
+      name:String(it.name||"").trim(),
+      qty:Number(it.qty)>0 ? Number(it.qty) : 1,
+      unit:String(it.unit||"개"),
+      listPrice:it.listPrice!=null && !isNaN(Number(it.listPrice)) ? Number(it.listPrice) : null,
+      paidPrice:it.paidPrice!=null && !isNaN(Number(it.paidPrice)) ? Number(it.paidPrice) : null,
+    })).filter(it=>it.name),
+  })).filter(r=>r.items.length || r.total>0);
+}
+function decodeImport(raw){
+  let b64 = raw.replace(/-/g,"+").replace(/_/g,"/");
+  while(b64.length % 4) b64 += "=";
+  const bin = atob(b64);
+  const bytes = Uint8Array.from(bin, c=>c.charCodeAt(0));
+  const data = JSON.parse(new TextDecoder().decode(bytes));
+  if(Array.isArray(data)) return {inventory:normInventory(data), receipts:[]};
+  if(data && typeof data==="object")
+    return {inventory:normInventory(data.inventory), receipts:normReceipts(data.receipts)};
+  throw new Error("bad import");
+}
 function handleImportLink(){
   const raw = new URLSearchParams(location.search).get("import");
   if(!raw) return;
-  let items;
-  try{ items = decodeImport(raw); }
+  let payload;
+  try{ payload = decodeImport(raw); }
   catch(e){ stripImportParam(); showToast("가져오기 링크를 읽지 못했어요."); return; }
-  if(!items.length){ stripImportParam(); showToast("가져올 재료가 없어요."); return; }
-  $("#importList").innerHTML = items.map(i=>
-    `<div class="item"><span class="main"><b>${esc(i.name)}</b>
-     <span class="sub">${esc(i.place)}${i.expiry ? " · 유통기한 " + esc(i.expiry) : ""}</span></span>
-     <span>${i.qty}${esc(i.unit)}</span></div>`).join("");
+  const items = payload.inventory, newReceipts = payload.receipts;
+  if(!items.length && !newReceipts.length){ stripImportParam(); showToast("가져올 내용이 없어요."); return; }
+  const receiptTotal = newReceipts.reduce((a,r)=>a+(Number(r.total)||0),0);
+  $("#importSummary").innerHTML =
+    `링크에 담긴 내용을 이 기기에 반영할까요?<br>` +
+    (items.length ? `🧊 재고 <b>${items.length}개</b> · ` : "") +
+    (newReceipts.length ? `🧾 영수증 <b>${newReceipts.length}장</b> (합계 ${money(receiptTotal)})` : "") +
+    `<br><span class="small">같은 이름·보관 장소의 재료는 새 값으로 바꾸고 (예시) 재료는 지워요. 영수증은 중복 없이 가계부·가격 기록에 들어가요.</span>`;
+  $("#importList").innerHTML =
+    items.map(i=>
+      `<div class="item"><span class="main"><b>${esc(i.name)}</b>
+       <span class="sub">${esc(i.place)}${i.expiry ? " · 유통기한 " + esc(i.expiry) : ""}</span></span>
+       <span>${i.qty}${esc(i.unit)}</span></div>`).join("") +
+    newReceipts.map(r=>
+      `<div class="item"><span class="main"><b>🧾 ${esc(r.store)}</b>
+       <span class="sub">${esc(r.date)} · 품목 ${r.items.length}개</span></span>
+       <span>${money(r.total)}</span></div>`).join("");
   const modal = $("#importModal");
   modal.hidden = false;
   $("#importConfirm").onclick = ()=>{
-    stock = stock.filter(i=>!i.sample);
-    for(const it of items){
-      const exist = stock.find(i=>i.name===it.name && i.place===it.place);
-      if(exist){ exist.qty = it.qty; exist.unit = it.unit; exist.expiry = it.expiry; exist.lowAt = it.lowAt; exist.sample = false; }
-      else stock.push({...it});
+    if(items.length){
+      stock = stock.filter(i=>!i.sample);
+      for(const it of items){
+        const exist = stock.find(i=>i.name===it.name && i.place===it.place);
+        if(exist){ exist.qty = it.qty; exist.unit = it.unit; exist.expiry = it.expiry; exist.lowAt = it.lowAt; exist.sample = false; }
+        else stock.push({...it});
+      }
     }
+    let addedReceipts = 0;
+    for(const r of newReceipts){
+      const dup = receipts.some(x=>x.store===r.store && x.date===r.date &&
+                                   Math.abs((Number(x.total)||0)-(Number(r.total)||0))<0.005);
+      if(!dup){ receipts.push(r); addedReceipts++; }
+    }
+    saveReceipts();
     modal.hidden = true;
     stripImportParam();
     commit();
-    showToast(`✓ 재료 ${items.length}개를 재고에 반영했어요.`);
+    showToast(`✓ 반영했어요${items.length?` · 재고 ${items.length}개`:""}${addedReceipts?` · 영수증 ${addedReceipts}장`:""}.`);
   };
   $("#importCancel").onclick = ()=>{ modal.hidden = true; stripImportParam(); };
 }

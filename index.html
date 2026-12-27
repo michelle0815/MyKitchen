@@ -86,43 +86,85 @@
   <!-- 영수증 -->
   <section id="tab-receipt" class="panel">
     <h2>장보기 영수증 반영</h2>
-    <p class="hint">영수증 내용을 아래에 붙여넣으면 품목 후보를 뽑아 드려요. 확인 후 체크한 품목만 재고에 들어가고, 추천 유통기한도 함께 채워요.</p>
-    <p class="note">📷 영수증 <b>사진</b>은 Muse 채팅으로 공유해 주세요. Muse가 읽어서 품목 목록으로 정리해 드리면, 그 목록을 여기에 붙여넣거나 재고에 바로 반영할 수 있어요. (이 정적 앱 자체는 사진 OCR을 실행하지 않아요.)</p>
+    <p class="note">📷 <b>가장 쉬운 방법:</b> 영수증 사진은 Muse 채팅으로만 보내 주세요. Muse가 읽어서 재고·가계부·가격 기록이 한 번에 들어가는 <b>원터치 링크</b>를 만들어 드려요. 목록을 손으로 고칠 필요가 없어요. (이 정적 앱 자체는 사진 OCR을 실행하지 않아요.)</p>
+    <p class="hint">직접 넣고 싶을 때만 아래를 쓰세요. 영수증 내용을 붙여넣으면 품목과 가격 후보를 뽑아 드려요.</p>
     <textarea id="receiptText" rows="8" placeholder="예)&#10;달걀 10구 4,980&#10;우유 1L 2,750&#10;양파 3개 3,900"></textarea>
     <button id="parseReceipt" class="btn">품목 뽑기</button>
     <div id="receiptCandidates"></div>
+
+    <form id="manualReceiptForm" class="form-card">
+      <h3>🧾 영수증 직접 기록 (가계부·가격 기록)</h3>
+      <label class="field">마트 이름<input name="store" required placeholder="예: Trader Joe's"></label>
+      <label class="field">날짜<input name="date" type="date" required></label>
+      <label class="field">합계 ($)<input name="total" type="number" min="0" step="0.01" placeholder="예: 38.82"></label>
+      <label class="field">재고에도 반영
+        <select name="toStock"><option value="yes">예</option><option value="no">아니요</option></select></label>
+      <label class="field wide">품목 (한 줄에 하나: 이름 수량 실제낸가격)
+        <textarea name="items" rows="5" placeholder="예)&#10;우유 1 4.49&#10;달걀 1 5.99"></textarea></label>
+      <button class="btn wide">가계부에 기록하기</button>
+    </form>
   </section>
 
-  <!-- 구매 알림 -->
+  <!-- 장바구니 -->
   <section id="tab-shop" class="panel">
-    <h2>구매 알림 · 장보기 목록</h2>
-    <p class="hint">수량이 부족 기준 이하이거나 유통기한이 3일 이내인 재료를 모아 드려요.</p>
-    <div id="shopList" class="list"></div>
+    <h2>🛒 장바구니</h2>
+    <p class="hint">레시피에서 "장바구니 담기"를 누른 재료와 직접 담은 재료예요. 산 것은 체크해 주세요.</p>
+    <form id="cartAddForm" class="row">
+      <input name="name" required placeholder="살 재료 이름" style="flex:1" autocomplete="off">
+      <button class="btn">담기</button>
+    </form>
+    <div id="cartList" class="list"></div>
     <div class="row">
-      <button id="copyShop" class="btn">목록 복사하기</button>
+      <button id="copyShop" class="btn">장보기 목록 복사하기</button>
+      <button id="clearChecked" class="btn ghost" type="button">체크한 것 지우기</button>
       <span id="copyMsg" class="small"></span>
     </div>
+    <h3>⚠ 구매 알림 (부족·임박)</h3>
+    <p class="hint">수량이 부족 기준 이하이거나 유통기한이 3일 이내인 재료예요. 장바구니에 담을 수 있어요.</p>
+    <div id="shopList" class="list"></div>
+  </section>
+
+  <!-- 가계부 -->
+  <section id="tab-ledger" class="panel">
+    <h2>💰 가계부 · 가격 기록</h2>
+    <div id="ledgerSummary"></div>
+    <div class="form-card" id="compareCard">
+      <h3>🏷️ 마트에서 가격 비교</h3>
+      <label class="field wide">품목 이름
+        <input id="compareName" list="priceNames" placeholder="예: 우유" autocomplete="off">
+        <datalist id="priceNames"></datalist></label>
+      <label class="field">지금 가격 ($)<input id="comparePrice" type="number" min="0" step="0.01" placeholder="예: 3.99"></label>
+      <label class="field">수량<input id="compareQty" type="number" min="1" step="1" value="1"></label>
+      <button id="compareBtn" class="btn wide" type="button">이전 가격과 비교하기</button>
+      <div id="compareResult" class="wide"></div>
+    </div>
+    <h3>📈 품목별 가격 추이</h3>
+    <div id="priceHistory" class="list"></div>
+    <h3>🧾 영수증 기록</h3>
+    <div id="receiptList" class="list"></div>
   </section>
 </main>
 
-<footer>MyKitchen v0.2.1 · 가족을 위한 오늘의 메뉴</footer>
+<footer>MyKitchen v0.3.0 · 가족을 위한 오늘의 메뉴</footer>
 
 <nav class="tabbar" role="tablist" aria-label="주요 메뉴">
   <button data-tab="today" class="active"><span class="tab-icon">🍽️</span><span>오늘 메뉴</span></button>
   <button data-tab="stock"><span class="tab-icon">🧊</span><span>재고</span><span id="stockBadge" class="tab-badge" hidden></span></button>
   <button data-tab="receipt"><span class="tab-icon">🧾</span><span>영수증</span></button>
-  <button data-tab="shop"><span class="tab-icon">🛒</span><span>구매 알림</span><span id="shopBadge" class="tab-badge" hidden></span></button>
+  <button data-tab="shop"><span class="tab-icon">🛒</span><span>장바구니</span><span id="shopBadge" class="tab-badge" hidden></span></button>
+  <button data-tab="ledger"><span class="tab-icon">💰</span><span>가계부</span></button>
 </nav>
 
 <!-- 재고 가져오기 확인 -->
 <div id="importModal" class="modal" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="importTitle">
-    <h2 id="importTitle">📥 재고 가져오기</h2>
-    <p class="hint">링크에 담긴 아래 재료를 이 기기의 재고에 반영할까요?
-    같은 이름·보관 장소의 재료는 수량과 유통기한을 새 값으로 바꾸고, (예시) 재료는 지워요.</p>
+    <h2 id="importTitle">📥 재고·가계부 가져오기</h2>
+    <p class="hint" id="importSummary">링크에 담긴 내용을 이 기기에 반영할까요?
+    같은 이름·보관 장소의 재료는 수량과 유통기한을 새 값으로 바꾸고, (예시) 재료는 지워요.
+    영수증은 중복 없이 가계부와 가격 기록에 들어가요.</p>
     <div id="importList" class="list"></div>
     <div class="row import-actions">
-      <button id="importConfirm" class="btn" type="button">재고에 반영하기</button>
+      <button id="importConfirm" class="btn" type="button">반영하기</button>
       <button id="importCancel" class="btn ghost" type="button">취소</button>
     </div>
   </div>
