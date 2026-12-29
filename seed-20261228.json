@@ -1,0 +1,194 @@
+{
+ "inventory": [
+  {
+   "name": "생수",
+   "qty": 6,
+   "unit": "병",
+   "place": "실온",
+   "expiry": "2027-12-27",
+   "lowAt": 1
+  },
+  {
+   "name": "쌀",
+   "qty": 1,
+   "unit": "포대",
+   "place": "실온",
+   "expiry": "2027-12-27",
+   "lowAt": 0
+  },
+  {
+   "name": "치오피노",
+   "qty": 1,
+   "unit": "팩",
+   "place": "냉동",
+   "expiry": "2027-01-27",
+   "lowAt": 0
+  },
+  {
+   "name": "바나나",
+   "qty": 1,
+   "unit": "송이",
+   "place": "실온",
+   "expiry": "2027-01-01",
+   "lowAt": 0
+  },
+  {
+   "name": "사과",
+   "qty": 1,
+   "unit": "봉지",
+   "place": "냉장",
+   "expiry": "2027-01-10",
+   "lowAt": 0
+  },
+  {
+   "name": "비프롤",
+   "qty": 1,
+   "unit": "팩",
+   "place": "냉동",
+   "expiry": "2027-02-27",
+   "lowAt": 0
+  },
+  {
+   "name": "신라면",
+   "qty": 1,
+   "unit": "박스",
+   "place": "실온",
+   "expiry": "2027-06-27",
+   "lowAt": 0
+  },
+  {
+   "name": "달걀",
+   "qty": 24,
+   "unit": "개",
+   "place": "냉장",
+   "expiry": "2027-01-17",
+   "lowAt": 6
+  },
+  {
+   "name": "소고기 사태",
+   "qty": 1,
+   "unit": "팩",
+   "place": "냉장",
+   "expiry": "2026-12-30",
+   "lowAt": 0
+  },
+  {
+   "name": "방울토마토",
+   "qty": 1,
+   "unit": "팩",
+   "place": "냉장",
+   "expiry": "2027-01-03",
+   "lowAt": 0
+  },
+  {
+   "name": "블루베리",
+   "qty": 1,
+   "unit": "팩",
+   "place": "냉장",
+   "expiry": "2027-01-03",
+   "lowAt": 0
+  },
+  {
+   "name": "체리토마토",
+   "qty": 1,
+   "unit": "팩",
+   "place": "냉장",
+   "expiry": "2027-01-03",
+   "lowAt": 0
+  }
+ ],
+ "receipts": [
+  {
+   "id": "Costco Sunnyvale2026-12-27",
+   "store": "Costco Sunnyvale",
+   "date": "2026-12-27",
+   "total": 135.18,
+   "items": [
+    {
+     "name": "생수",
+     "qty": 1,
+     "unit": "팩",
+     "listPrice": 5.89,
+     "paidPrice": 5.89
+    },
+    {
+     "name": "쌀",
+     "qty": 1,
+     "unit": "포대",
+     "listPrice": 27.99,
+     "paidPrice": 27.99
+    },
+    {
+     "name": "치오피노",
+     "qty": 1,
+     "unit": "팩",
+     "listPrice": 17.99,
+     "paidPrice": 13.99
+    },
+    {
+     "name": "바나나",
+     "qty": 1,
+     "unit": "송이",
+     "listPrice": 1.99,
+     "paidPrice": 1.99
+    },
+    {
+     "name": "유기농 코스믹크리스프 사과",
+     "qty": 1,
+     "unit": "봉지",
+     "listPrice": 8.99,
+     "paidPrice": 8.99
+    },
+    {
+     "name": "비프롤",
+     "qty": 1,
+     "unit": "팩",
+     "listPrice": 14.99,
+     "paidPrice": 11.99
+    },
+    {
+     "name": "신라면",
+     "qty": 1,
+     "unit": "박스",
+     "listPrice": 16.99,
+     "paidPrice": 11.99
+    },
+    {
+     "name": "달걀",
+     "qty": 24,
+     "unit": "개",
+     "listPrice": 5.29,
+     "paidPrice": 5.29
+    },
+    {
+     "name": "소고기 사태",
+     "qty": 1,
+     "unit": "팩",
+     "listPrice": 25.09,
+     "paidPrice": 25.09
+    },
+    {
+     "name": "방울토마토",
+     "qty": 1,
+     "unit": "팩",
+     "listPrice": 6.49,
+     "paidPrice": 6.49
+    },
+    {
+     "name": "블루베리",
+     "qty": 1,
+     "unit": "팩",
+     "listPrice": 8.99,
+     "paidPrice": 8.99
+    },
+    {
+     "name": "체리토마토",
+     "qty": 1,
+     "unit": "팩",
+     "listPrice": 6.49,
+     "paidPrice": 6.49
+    }
+   ]
+  }
+ ]
+}
