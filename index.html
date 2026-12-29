@@ -7,7 +7,14 @@
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fff8f0">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#171310">
 <title>MyKitchen — 우리집 냉장고 메뉴</title>
-<link rel="stylesheet" href="styles.css?v=0.4.0">
+<link rel="stylesheet" href="styles.css?v=0.4.1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MyKitchen">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 </head>
 <body>
 <header class="top">
@@ -149,7 +156,7 @@
   </section>
 </main>
 
-<footer>MyKitchen v0.4.0 · 가족을 위한 오늘의 메뉴</footer>
+<footer>MyKitchen v0.4.1 · 가족을 위한 오늘의 메뉴</footer>
 
 <nav class="tabbar" role="tablist" aria-label="주요 메뉴">
   <button data-tab="today" class="active"><span class="tab-icon">🍽️</span><span>오늘 메뉴</span></button>
@@ -183,6 +190,11 @@
   </div>
 </div>
 
-<script src="app.js?v=0.4.0"></script>
+<script src="app.js?v=0.4.1"></script>
+<script>
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("sw.js").catch(function(){});
+}
+</script>
 </body>
 </html>
