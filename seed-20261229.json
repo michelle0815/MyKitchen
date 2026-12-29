@@ -1,0 +1,21 @@
+{
+ "inventory": [
+  {
+   "name": "우유",
+   "qty": 1,
+   "unit": "병",
+   "place": "냉장",
+   "expiry": "2027-01-11",
+   "lowAt": 1
+  },
+  {
+   "name": "소고기 사태",
+   "qty": 1,
+   "unit": "팩",
+   "place": "냉장",
+   "expiry": "2027-01-10",
+   "lowAt": 0
+  }
+ ],
+ "receipts": []
+}

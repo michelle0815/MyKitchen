@@ -162,6 +162,12 @@ function ddayChip(item){
   const e = expiryInfo(item);
   return `<span class="dday ${e.level}">${e.label}</span>`;
 }
+/* 재고 목록에서 바로 유통기한을 고치는 칩 버튼 */
+function ddayEditChip(item, idx){
+  const e = expiryInfo(item);
+  return `<button type="button" class="dday dday-btn ${e.level}" data-expiry-edit="${idx}"
+    aria-label="${esc(item.name)} 유통기한 수정" title="눌러서 유통기한 수정">${e.label} ✏️</button>`;
+}
 function urgentItems(){
   return stock.filter(i=>{ const d=daysLeft(i.expiry); return d!==null && d<=3; })
               .sort((a,b)=>daysLeft(a.expiry)-daysLeft(b.expiry));
@@ -386,12 +392,13 @@ function renderExpiry(){
   $("#urgentSection").innerHTML = urg.length
     ? `<div class="urgent-box"><h3>⏰ 먼저 먹어야 해요 (${urg.length}개)</h3>
        <div class="list" style="margin:0">${urg.map(i=>
-         `<div class="item"><span class="main"><b>${esc(i.name)}</b> ${ddayChip(i)}
+         `<div class="item"><span class="main"><b>${esc(i.name)}</b> ${ddayEditChip(i, stock.indexOf(i))}
           <div class="sub">${esc(i.place)} · 유통기한 ${esc(i.expiry)}</div></span>
           <span>${i.qty}${esc(i.unit)}</span></div>`).join("")}</div></div>`
     : "";
 }
 let stockFilter = "전체";
+let editingExpiry = -1; /* 유통기한 수정 중인 재고 index */
 function renderStock(){
   const sorted = stock.map((item,idx)=>({item,idx})).sort((a,b)=>{
     const da=daysLeft(a.item.expiry), db=daysLeft(b.item.expiry);
@@ -407,17 +414,41 @@ function renderStock(){
   $("#stockList").innerHTML = sorted.length ? sorted.map(({item:i,idx})=>{
     const e = expiryInfo(i);
     const low = i.qty <= (i.lowAt ?? 1);
-    return `<div class="item"><span class="main"><b>${esc(i.name)}</b>${i.sample?' <span class="sub">(예시)</span>':""} ${ddayChip(i)}
-      <div class="sub">${esc(i.place)}${i.expiry?` · 유통기한 ${esc(i.expiry)}`:" · 유통기한을 입력하면 D-day로 알려 드려요"}
+    const editor = editingExpiry===idx ? `<div class="expiry-editor">
+      <label>유통기한 <input type="date" id="expiryEditInput" value="${esc(i.expiry||"")}" aria-label="${esc(i.name)} 유통기한"></label>
+      <button type="button" class="btn small-btn" data-expiry-save="${idx}">저장</button>
+      <button type="button" class="btn small-btn ghost" data-expiry-clear="${idx}">날짜 없음</button>
+      <button type="button" class="btn small-btn ghost" data-expiry-cancel>취소</button></div>` : "";
+    return `<div class="item"><span class="main"><b>${esc(i.name)}</b>${i.sample?' <span class="sub">(예시)</span>':""} ${ddayEditChip(i, idx)}
+      <div class="sub">${esc(i.place)}${i.expiry?` · 유통기한 ${esc(i.expiry)}`:" · 유통기한 없음"} · <span class="nowrap">칩을 눌러 날짜 수정</span>
       ${low?' · <span class="warn">⚠ 수량 부족</span>':""}</div></span>
       <span class="qty"><button data-dec="${idx}" aria-label="수량 줄이기">−</button>
       <span class="num"><b>${i.qty}</b> ${esc(i.unit)}</span>
       <button data-inc="${idx}" aria-label="수량 늘리기">＋</button>
-      <button class="del" data-del="${idx}" aria-label="${esc(i.name)} 삭제" title="삭제">🗑</button></span></div>`;
+      <button class="del" data-del="${idx}" aria-label="${esc(i.name)} 삭제" title="삭제">🗑</button></span></div>${editor}`;
   }).join("") : `<p class="hint">${stock.length?"이 분류에는 재료가 없어요.":"재고가 비어 있어요. 재료를 추가하거나 영수증을 반영해 보세요."}</p>`;
   document.querySelectorAll("[data-inc]").forEach(b=>b.onclick=()=>{stock[b.dataset.inc].qty++;commit();});
   document.querySelectorAll("[data-dec]").forEach(b=>b.onclick=()=>{const i=stock[b.dataset.dec];i.qty=Math.max(0,i.qty-1);commit();});
-  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{stock.splice(b.dataset.del,1);commit();});
+  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{stock.splice(b.dataset.del,1);editingExpiry=-1;commit();});
+  document.querySelectorAll("[data-expiry-edit]").forEach(b=>b.onclick=()=>{
+    editingExpiry = editingExpiry===Number(b.dataset.expiryEdit) ? -1 : Number(b.dataset.expiryEdit);
+    renderStock();
+    const input = $("#expiryEditInput");
+    if(input){ input.scrollIntoView({block:"nearest"}); input.focus(); }
+  });
+  document.querySelectorAll("[data-expiry-save]").forEach(b=>b.onclick=()=>{
+    const item = stock[Number(b.dataset.expirySave)];
+    const value = ($("#expiryEditInput")||{}).value || "";
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(value)){ showToast("날짜를 골라 주세요."); return; }
+    item.expiry = value; editingExpiry = -1; commit();
+    showToast(`✓ ${item.name} 유통기한을 ${value}로 바꿨어요.`);
+  });
+  document.querySelectorAll("[data-expiry-clear]").forEach(b=>b.onclick=()=>{
+    const item = stock[Number(b.dataset.expiryClear)];
+    item.expiry = ""; editingExpiry = -1; commit();
+    showToast(`✓ ${item.name} 유통기한을 지웠어요.`);
+  });
+  document.querySelectorAll("[data-expiry-cancel]").forEach(b=>b.onclick=()=>{ editingExpiry=-1; renderStock(); });
 }
 function renderShop(){
   const lows = lowItems();

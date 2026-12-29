@@ -190,3 +190,13 @@ body{word-break:keep-all;overflow-wrap:break-word}
   .missing-actions{flex-direction:row}
   .missing-actions .btn{flex:1}
 }
+
+/* v0.4.2 유통기한 직접 수정 */
+.dday-btn{border:0;cursor:pointer;font:inherit;font-size:12px;font-weight:800;
+  min-height:40px;padding:8px 12px;vertical-align:middle}
+.expiry-editor{display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+  background:var(--note-bg);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.expiry-editor label{display:flex;gap:8px;align-items:center;font-weight:700;white-space:nowrap}
+.expiry-editor input[type="date"]{padding:10px 12px;border:1px solid var(--line);border-radius:12px;
+  font:inherit;font-size:16px;background:var(--input-bg);color:var(--ink);min-height:46px}
+.expiry-editor .btn{min-height:44px}

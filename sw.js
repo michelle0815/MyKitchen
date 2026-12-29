@@ -1,5 +1,5 @@
-/* MyKitchen service worker v0.4.1 — network-first so updates are never trapped */
-const CACHE = "mykitchen-v0.4.1";
+/* MyKitchen service worker v0.4.2 — network-first so updates are never trapped */
+const CACHE = "mykitchen-v0.4.2";
 self.addEventListener("install", e => { self.skipWaiting(); });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys()
