@@ -1,0 +1,412 @@
+{
+ "inventory": [
+  {
+   "name": "블루베리",
+   "qty": 1,
+   "unit": "팩",
+   "place": "냉장",
+   "expiry": "2027-01-07",
+   "lowAt": 0
+  },
+  {
+   "name": "감자",
+   "qty": 3,
+   "unit": "개",
+   "place": "실온",
+   "expiry": "2027-01-21",
+   "lowAt": 0
+  },
+  {
+   "name": "해산물모듬",
+   "qty": 1,
+   "unit": "팩",
+   "place": "냉동",
+   "expiry": "2027-01-31",
+   "lowAt": 0
+  },
+  {
+   "name": "두부",
+   "qty": 1,
+   "unit": "모",
+   "place": "냉장",
+   "expiry": "2027-01-05",
+   "lowAt": 0
+  },
+  {
+   "name": "미니콘 딸기맛",
+   "qty": 1,
+   "unit": "팩",
+   "place": "냉동",
+   "expiry": "2027-03-31",
+   "lowAt": 0
+  },
+  {
+   "name": "미니콘 초코칩맛",
+   "qty": 1,
+   "unit": "팩",
+   "place": "냉동",
+   "expiry": "2027-03-31",
+   "lowAt": 0
+  },
+  {
+   "name": "생새우",
+   "qty": 1,
+   "unit": "팩",
+   "place": "냉동",
+   "expiry": "2027-01-31",
+   "lowAt": 0
+  },
+  {
+   "name": "만다린",
+   "qty": 1,
+   "unit": "봉지",
+   "place": "냉장",
+   "expiry": "2027-01-14",
+   "lowAt": 0
+  },
+  {
+   "name": "페르시안 오이",
+   "qty": 1,
+   "unit": "봉지",
+   "place": "냉장",
+   "expiry": "2027-01-05",
+   "lowAt": 0
+  },
+  {
+   "name": "버터샐러드",
+   "qty": 1,
+   "unit": "팩",
+   "place": "냉장",
+   "expiry": "2027-01-03",
+   "lowAt": 0
+  },
+  {
+   "name": "삼색 파프리카",
+   "qty": 1,
+   "unit": "팩",
+   "place": "냉장",
+   "expiry": "2027-01-07",
+   "lowAt": 0
+  },
+  {
+   "name": "치아바타 바게트",
+   "qty": 1,
+   "unit": "개",
+   "place": "실온",
+   "expiry": "2027-01-02",
+   "lowAt": 0
+  },
+  {
+   "name": "허브티",
+   "qty": 1,
+   "unit": "팩",
+   "place": "실온",
+   "expiry": "2027-12-31",
+   "lowAt": 0
+  },
+  {
+   "name": "크래커",
+   "qty": 1,
+   "unit": "팩",
+   "place": "실온",
+   "expiry": "2027-03-31",
+   "lowAt": 0
+  },
+  {
+   "name": "스파클링워터",
+   "qty": 8,
+   "unit": "캔",
+   "place": "실온",
+   "expiry": "2027-06-30",
+   "lowAt": 2
+  },
+  {
+   "name": "무알코올맥주",
+   "qty": 6,
+   "unit": "병",
+   "place": "냉장",
+   "expiry": "2027-06-30",
+   "lowAt": 1
+  },
+  {
+   "name": "꼬북칩 스위트콘맛",
+   "qty": 1,
+   "unit": "봉지",
+   "place": "실온",
+   "expiry": "2027-03-31",
+   "lowAt": 0
+  },
+  {
+   "name": "바나나킥",
+   "qty": 2,
+   "unit": "봉지",
+   "place": "실온",
+   "expiry": "2027-03-31",
+   "lowAt": 0
+  },
+  {
+   "name": "김스낵",
+   "qty": 1,
+   "unit": "팩",
+   "place": "실온",
+   "expiry": "2027-03-31",
+   "lowAt": 0
+  },
+  {
+   "name": "새우칩",
+   "qty": 1,
+   "unit": "봉지",
+   "place": "실온",
+   "expiry": "2027-03-31",
+   "lowAt": 0
+  },
+  {
+   "name": "숙주",
+   "qty": 1,
+   "unit": "봉지",
+   "place": "냉장",
+   "expiry": "2027-01-03",
+   "lowAt": 0
+  },
+  {
+   "name": "양파",
+   "qty": 1,
+   "unit": "봉지",
+   "place": "실온",
+   "expiry": "2027-01-21",
+   "lowAt": 0
+  },
+  {
+   "name": "모듬버섯",
+   "qty": 1,
+   "unit": "팩",
+   "place": "냉장",
+   "expiry": "2027-01-05",
+   "lowAt": 0
+  },
+  {
+   "name": "알탕팩",
+   "qty": 1,
+   "unit": "팩",
+   "place": "냉장",
+   "expiry": "2027-01-02",
+   "lowAt": 0
+  },
+  {
+   "name": "대파",
+   "qty": 3,
+   "unit": "단",
+   "place": "냉장",
+   "expiry": "2027-01-07",
+   "lowAt": 0
+  },
+  {
+   "name": "무",
+   "qty": 1,
+   "unit": "개",
+   "place": "냉장",
+   "expiry": "2027-01-14",
+   "lowAt": 0
+  }
+ ],
+ "receipts": [
+  {
+   "id": "Trader Joe's2026-12-31",
+   "store": "Trader Joe's",
+   "date": "2026-12-31",
+   "total": 86.39,
+   "items": [
+    {
+     "name": "블루베리",
+     "qty": 1,
+     "unit": "팩",
+     "listPrice": 8.49,
+     "paidPrice": 8.49
+    },
+    {
+     "name": "감자",
+     "qty": 3,
+     "unit": "개",
+     "listPrice": 2.37,
+     "paidPrice": 2.37
+    },
+    {
+     "name": "해산물모듬",
+     "qty": 1,
+     "unit": "팩",
+     "listPrice": 8.99,
+     "paidPrice": 8.99
+    },
+    {
+     "name": "두부",
+     "qty": 1,
+     "unit": "모",
+     "listPrice": 1.99,
+     "paidPrice": 1.99
+    },
+    {
+     "name": "미니콘 딸기맛",
+     "qty": 1,
+     "unit": "팩",
+     "listPrice": 3.99,
+     "paidPrice": 3.99
+    },
+    {
+     "name": "미니콘 초코칩맛",
+     "qty": 1,
+     "unit": "팩",
+     "listPrice": 3.99,
+     "paidPrice": 3.99
+    },
+    {
+     "name": "생새우",
+     "qty": 1,
+     "unit": "팩",
+     "listPrice": 9.99,
+     "paidPrice": 9.99
+    },
+    {
+     "name": "만다린",
+     "qty": 1,
+     "unit": "봉지",
+     "listPrice": 7.49,
+     "paidPrice": 7.49
+    },
+    {
+     "name": "페르시안 오이",
+     "qty": 1,
+     "unit": "봉지",
+     "listPrice": 2.99,
+     "paidPrice": 2.99
+    },
+    {
+     "name": "버터샐러드",
+     "qty": 1,
+     "unit": "팩",
+     "listPrice": 2.79,
+     "paidPrice": 2.79
+    },
+    {
+     "name": "삼색 파프리카",
+     "qty": 1,
+     "unit": "팩",
+     "listPrice": 3.99,
+     "paidPrice": 3.99
+    },
+    {
+     "name": "치아바타 바게트",
+     "qty": 1,
+     "unit": "개",
+     "listPrice": 2.29,
+     "paidPrice": 2.29
+    },
+    {
+     "name": "허브티",
+     "qty": 1,
+     "unit": "팩",
+     "listPrice": 2.49,
+     "paidPrice": 2.49
+    },
+    {
+     "name": "크래커",
+     "qty": 1,
+     "unit": "팩",
+     "listPrice": 3.49,
+     "paidPrice": 3.49
+    },
+    {
+     "name": "스파클링워터",
+     "qty": 1,
+     "unit": "팩",
+     "listPrice": 7.89,
+     "paidPrice": 7.89
+    },
+    {
+     "name": "무알코올맥주",
+     "qty": 1,
+     "unit": "팩",
+     "listPrice": 11.29,
+     "paidPrice": 11.29
+    }
+   ]
+  },
+  {
+   "id": "메가마트2026-12-31",
+   "store": "메가마트",
+   "date": "2026-12-31",
+   "total": 43.0,
+   "items": [
+    {
+     "name": "꼬북칩 스위트콘맛",
+     "qty": 1,
+     "unit": "봉지",
+     "listPrice": 4.99,
+     "paidPrice": 2.99
+    },
+    {
+     "name": "바나나킥",
+     "qty": 2,
+     "unit": "봉지",
+     "listPrice": 6.99,
+     "paidPrice": 3.99
+    },
+    {
+     "name": "김스낵",
+     "qty": 1,
+     "unit": "팩",
+     "listPrice": 4.99,
+     "paidPrice": 4.99
+    },
+    {
+     "name": "새우칩",
+     "qty": 1,
+     "unit": "봉지",
+     "listPrice": 1.49,
+     "paidPrice": 0.99
+    },
+    {
+     "name": "숙주",
+     "qty": 1,
+     "unit": "봉지",
+     "listPrice": 1.59,
+     "paidPrice": 1.59
+    },
+    {
+     "name": "양파",
+     "qty": 1,
+     "unit": "봉지",
+     "listPrice": 1.99,
+     "paidPrice": 1.99
+    },
+    {
+     "name": "모듬버섯",
+     "qty": 1,
+     "unit": "팩",
+     "listPrice": 3.99,
+     "paidPrice": 3.99
+    },
+    {
+     "name": "알탕팩",
+     "qty": 1,
+     "unit": "팩",
+     "listPrice": 17.0,
+     "paidPrice": 12.99
+    },
+    {
+     "name": "대파",
+     "qty": 3,
+     "unit": "단",
+     "listPrice": 3.57,
+     "paidPrice": 3.57
+    },
+    {
+     "name": "무",
+     "qty": 1,
+     "unit": "개",
+     "listPrice": 1.92,
+     "paidPrice": 1.92
+    }
+   ]
+  }
+ ]
+}
